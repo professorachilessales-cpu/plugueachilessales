@@ -876,50 +876,50 @@ export default function DashboardPage() {
         />
       )}
 
-      {/* Cartões Rápidos de Métricas (KPIs) - Estilo Isometric 3D */}
+      {/* Cartões Rápidos de Métricas (KPIs) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Estudantes (Ativos) */}
-        <div className="isometric-card rounded-2xl border border-slate-200/90 bg-white p-5 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Total de Estudantes
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              Total de estudantes
             </span>
-            <div className="isometric-icon-3d flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-school-blue-500 to-school-blue-800 text-white shadow-md shadow-school-blue-800/30">
-              <Users className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-school-blue-50 text-school-blue-700 dark:bg-school-blue-950/60 dark:text-school-blue-300">
+              <Users className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900 dark:text-white">
+            <span className="text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
               {estudantesAtivos}
             </span>
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              estudantes ativos
+            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              ativos
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             {totalEstudantes} registros no total • {totalEstudantes - estudantesAtivos} transferidos/inativos
           </p>
         </div>
 
         {/* Turmas Ativas */}
-        <div className="isometric-card rounded-2xl border border-slate-200/90 bg-white p-5 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Turmas Ativas
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              Turmas ativas
             </span>
-            <div className="isometric-icon-3d flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-600/30">
-              <BookOpen className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <BookOpen className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900 dark:text-white">
+            <span className="text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
               {totalTurmas}
             </span>
-            <span className="text-xs font-semibold text-slate-500">
-              Turnos M/T/N
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              nos 3 turnos
             </span>
           </div>
-          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             <span>Manhã ({dadosPorTurno.contagem.manha})</span> •
             <span>Tarde ({dadosPorTurno.contagem.tarde})</span> •
             <span>Noite ({dadosPorTurno.contagem.noite})</span>
@@ -927,105 +927,100 @@ export default function DashboardPage() {
         </div>
 
         {/* Eventos Próximos */}
-        <div className="isometric-card rounded-2xl border border-slate-200/90 bg-white p-5 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Eventos Próximos
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              Eventos próximos
             </span>
-            <div className="isometric-icon-3d flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-purple-800 text-white shadow-md shadow-purple-800/30">
-              <Calendar className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <Calendar className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900 dark:text-white">
+            <span className="text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
               {eventosProximos.length}
             </span>
-            <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               próximos 30 dias
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
             {eventosProximos[0]?.titulo || 'Sem eventos iminentes'}
           </p>
         </div>
 
         {/* Quantitativo de Estudantes Laudados e Elegíveis */}
-        <div className="isometric-card rounded-2xl border border-slate-200/90 bg-white p-5 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Laudados & Elegíveis
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              Laudados e elegíveis
             </span>
-            <div className="isometric-icon-3d flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-md shadow-rose-700/30">
-              <HeartHandshake className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <HeartHandshake className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-slate-900 dark:text-white">
+            <span className="text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
               {totalLaudadosEElegiveis}
             </span>
-            <span className="text-xs font-bold text-rose-600 dark:text-rose-400">
-              Total Geral Atendido
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              em acompanhamento
             </span>
           </div>
-          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1 flex-wrap">
-            <span>
-              <strong className="text-rose-600 dark:text-rose-400">{totalLaudados} Laudados</strong> • <strong className="text-purple-600 dark:text-purple-400">{totalEmInvestigacao} em investigação</strong>
-            </span>
-            <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">
-              ({totalLaudadosEElegiveis} atendidos)
-            </span>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            {totalLaudados} laudados • {totalEmInvestigacao} em investigação
           </p>
         </div>
       </div>
 
       {/* Bloco: Ausências Docentes Registradas Hoje */}
-      <div className="isometric-card rounded-2xl border border-slate-200/90 bg-white p-6 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="isometric-icon-3d flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-600/30 flex-shrink-0">
-              <AlertTriangle className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
+              <AlertTriangle className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Ausências Docentes Registradas Hoje
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Ausências docentes registradas hoje
                 </h3>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
-                  {ausenciasVigentesHoje.length}
+                <span className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  ({ausenciasVigentesHoje.length})
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Acompanhamento em tempo real de afastamentos vigentes hoje e mapeamento das turmas sem professor
+                Afastamentos vigentes hoje e turmas sem professor
               </p>
             </div>
           </div>
           <Link
             href="/professores"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-school-blue-600 hover:text-school-blue-800 dark:text-school-gold-400 dark:hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-school-blue-700 hover:text-school-blue-900 dark:text-school-gold-400 dark:hover:underline transition-colors"
           >
-            Ver Ficha Funcional Completa →
+            Ver ficha funcional →
           </Link>
         </div>
 
         {ausenciasVigentesHoje.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <CheckCircle2 className="h-10 w-10 text-emerald-500 mb-2" />
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              Nenhuma ausência docente registrada hoje!
+            <CheckCircle2 className="h-8 w-8 text-emerald-600 dark:text-emerald-400 mb-2" strokeWidth={1.5} />
+            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+              Nenhuma ausência docente registrada hoje
             </p>
-            <p className="text-xs text-slate-500">
-              Todo o corpo docente está em sala de aula ou em atividades pedagógicas regulares.
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Todo o corpo docente está em atividades regulares.
             </p>
           </div>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-              <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+              <thead className="bg-slate-50 text-xs font-medium text-slate-500 dark:bg-slate-800/80 dark:text-slate-400">
                 <tr>
-                  <th className="rounded-l-xl px-4 py-3">Professor</th>
-                  <th className="px-4 py-3">Período & Vigência</th>
-                  <th className="px-4 py-3">Turmas Impactadas Hoje</th>
-                  <th className="rounded-r-xl px-4 py-3">Motivo & Atestado</th>
+                  <th className="rounded-l-xl px-4 py-3 font-medium">Professor</th>
+                  <th className="px-4 py-3 font-medium">Período e vigência</th>
+                  <th className="px-4 py-3 font-medium">Turmas impactadas hoje</th>
+                  <th className="rounded-r-xl px-4 py-3 font-medium">Motivo e atestado</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1130,83 +1125,83 @@ export default function DashboardPage() {
       {/* Módulo de Gestão: Relatórios Pedagógicos Colaborativos & Reposições Docentes */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Card 1: Relatórios Pedagógicos Colaborativos */}
-        <div className="isometric-card rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/50 via-white to-purple-50/30 p-6 border-t-2 border-t-white/90 dark:border-t-indigo-900/50 dark:border-indigo-900/50 dark:bg-school-dark-surface dark:from-slate-900/50">
-          <div className="flex items-center justify-between border-b border-indigo-100 pb-4 dark:border-indigo-950">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="isometric-icon-3d flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-md shadow-indigo-600/30">
-                <Sparkles className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <FileText className="h-[18px] w-[18px]" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Relatórios Pedagógicos Colaborativos
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Relatórios pedagógicos colaborativos
                 </h3>
               </div>
             </div>
             <Link
               href="/estudantes"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:text-indigo-300 dark:hover:bg-indigo-900 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-colors"
             >
               <span>Gerenciar</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
             </Link>
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-indigo-100 bg-white/80 p-3.5 dark:border-indigo-900/40 dark:bg-slate-800/60">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 Solicitações
               </span>
-              <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">
                 {solicitacoesRelatorio?.length || 0}
               </div>
-              <span className="text-[10px] text-slate-500">Processos ativos</span>
+              <span className="text-[11px] text-slate-500">Processos ativos</span>
             </div>
 
-            <div className="rounded-xl border border-emerald-100 bg-white/80 p-3.5 dark:border-emerald-900/40 dark:bg-slate-800/60">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 Entregues
               </span>
-              <div className="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                 {relatoriosProfessores?.filter(r => r.status === 'enviado').length || 0}
               </div>
-              <span className="text-[10px] text-slate-500">Pareceres recebidos</span>
+              <span className="text-[11px] text-slate-500">Pareceres recebidos</span>
             </div>
 
-            <div className="rounded-xl border border-amber-100 bg-white/80 p-3.5 dark:border-amber-900/40 dark:bg-slate-800/60">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 Pendentes
               </span>
-              <div className="mt-1 text-2xl font-black text-amber-600 dark:text-amber-400">
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-amber-600 dark:text-amber-400">
                 {relatoriosProfessores?.filter(r => r.status === 'pendente').length || 0}
               </div>
-              <span className="text-[10px] text-slate-500">Aguardando docente</span>
+              <span className="text-[11px] text-slate-500">Aguardando docente</span>
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl bg-indigo-50/70 p-3 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 flex items-center justify-between text-xs">
-            <span className="text-indigo-900 dark:text-indigo-200">
-              ⚡ Consolidação de pareceres com Gemini API e exportação direta em padrão DOCX institucional.
+          <div className="mt-4 rounded-xl bg-slate-50 p-3 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs">
+            <span className="text-slate-600 dark:text-slate-300">
+              Consolidação de pareceres com Gemini API e exportação em DOCX institucional
             </span>
             <Link 
               href="/estudantes"
-              className="text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline flex-shrink-0 ml-2"
+              className="text-xs font-medium text-school-blue-700 dark:text-school-gold-400 hover:underline flex-shrink-0 ml-2"
             >
-              Acessar Módulo &rarr;
+              Acessar módulo →
             </Link>
           </div>
         </div>
 
         {/* Card 2: Frequência do Docente */}
-        <div className="isometric-card rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/40 via-white to-amber-50/30 p-6 border-t-2 border-t-white/90 dark:border-t-rose-900/50 dark:border-rose-900/50 dark:bg-school-dark-surface dark:from-slate-900/50 flex flex-col justify-between">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-rose-100 pb-4 dark:border-rose-950">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="isometric-icon-3d flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-md shadow-rose-600/30">
-                  <Clock className="h-5 w-5" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <Clock className="h-[18px] w-[18px]" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Frequência do Docente
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Frequência do docente
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Tolerância de 30 dias para aulas de reposição e atestados
@@ -1215,54 +1210,54 @@ export default function DashboardPage() {
               </div>
               <Link
                 href="/professores?tab=reposicoes"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:bg-rose-950/80 dark:text-rose-300 dark:hover:bg-rose-900 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-colors"
               >
-                <span>Ver Docentes</span>
-                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Ver docentes</span>
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
               </Link>
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-3">
-              <div className="rounded-xl border border-rose-100 bg-white/80 p-3.5 dark:border-rose-900/40 dark:bg-slate-800/60">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
-                  A Repor
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  A repor
                 </span>
-                <div className="mt-1 text-2xl font-black text-rose-600 dark:text-rose-400">
+                <div className="mt-1 text-2xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">
                   {totalSomaSaldoDevedor}
                 </div>
-                <span className="text-[10px] text-slate-500">Saldo devedor total</span>
+                <span className="text-[11px] text-slate-500">Saldo devedor total</span>
               </div>
 
-              <div className="rounded-xl border border-amber-100 bg-white/80 p-3.5 dark:border-amber-900/40 dark:bg-slate-800/60">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   Vencendo
                 </span>
-                <div className="mt-1 text-2xl font-black text-amber-600 dark:text-amber-400">
+                <div className="mt-1 text-2xl font-semibold tabular-nums text-amber-600 dark:text-amber-400">
                   {totalVencendo}
                 </div>
-                <span className="text-[10px] text-slate-500">≤ 5 dias restantes</span>
+                <span className="text-[11px] text-slate-500">≤ 5 dias restantes</span>
               </div>
 
-              <div className="rounded-xl border border-red-200 bg-red-50/60 p-3.5 dark:border-red-900/50 dark:bg-red-950/40">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-red-700 dark:text-red-400">
+              <div className="rounded-xl border border-rose-200/80 bg-rose-50/50 p-3.5 dark:border-rose-900/50 dark:bg-rose-950/30">
+                <span className="text-xs font-medium text-rose-700 dark:text-rose-400">
                   Vencidas
                 </span>
-                <div className="mt-1 text-2xl font-black text-red-600 dark:text-red-400">
+                <div className="mt-1 text-2xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">
                   {totalVencidas}
                 </div>
-                <span className="text-[10px] text-red-600 dark:text-red-400 font-bold">Prazo expirado</span>
+                <span className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">Prazo expirado</span>
               </div>
             </div>
 
             {/* Reposições Pendentes: Lista de Professores com saldo devedor e total de aulas devidas */}
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Reposições Pendentes:
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Reposições pendentes
                 </span>
                 {professoresComSaldoDevedor.length > 0 && (
-                  <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-300">
-                    {professoresComSaldoDevedor.length} docente{professoresComSaldoDevedor.length > 1 ? 's' : ''} • {totalSomaSaldoDevedor} aula{totalSomaSaldoDevedor > 1 ? 's' : ''} a repor
+                  <span className="font-mono text-[11px] text-rose-600 dark:text-rose-400 tabular-nums">
+                    {professoresComSaldoDevedor.length} docente{professoresComSaldoDevedor.length > 1 ? 's' : ''} • {totalSomaSaldoDevedor} aula{totalSomaSaldoDevedor > 1 ? 's' : ''}
                   </span>
                 )}
               </div>
@@ -1333,21 +1328,21 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Seção Gráfica: Gráfico 1 (Barras) e Gráfico 2 (Donut / Rosca) */}
+      {/* Seção Gráfica: Gráfico 1 (Barras) e Inclusão */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Gráfico 1 (Barras): Distribuição por Turma e por Turno Agrupada por Grupo (Oculto se Inclusão estiver em Área Expandida) */}
-        <div className={`isometric-card rounded-2xl border border-slate-200/90 bg-white p-6 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface transition-all duration-300 flex flex-col justify-between ${inclusaoExpandido ? 'hidden' : 'lg:col-span-6 lg:h-[760px]'}`}>
+        {/* Gráfico 1 (Barras): Distribuição por Turma e por Turno Agrupada por Grupo */}
+        <div className={`rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface transition-colors flex flex-col justify-between ${inclusaoExpandido ? 'hidden' : 'lg:col-span-6 lg:h-[760px]'}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-slate-800 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="isometric-icon-3d flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-school-blue-500 to-school-blue-800 text-white shadow-md shadow-school-blue-800/30 flex-shrink-0">
-                <BookOpen className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-school-blue-50 text-school-blue-700 dark:bg-school-blue-950/60 dark:text-school-blue-300 flex-shrink-0">
+                <BookOpen className="h-[18px] w-[18px]" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Distribuição de Estudantes por Turma & Capacidade
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Distribuição por turma e capacidade
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Agrupado por <strong>Grupo da Turma</strong> com totais consolidados de ocupação, vagas e laudos
+                  Agrupado por grupo com totais de ocupação, vagas e laudos
                 </p>
               </div>
             </div>
@@ -1357,20 +1352,20 @@ export default function DashboardPage() {
                 type="button"
                 onClick={handleAtualizarTurmas}
                 disabled={recarregandoTurmas}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-colors active:scale-[0.98] disabled:opacity-50"
                 title="Recarregar turmas e capacidades diretamente do banco de dados"
               >
-                <RefreshCw className={`h-3.5 w-3.5 text-school-blue-600 dark:text-school-gold-400 ${recarregandoTurmas ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 text-slate-500 dark:text-slate-400 ${recarregandoTurmas ? 'animate-spin' : ''}`} strokeWidth={1.5} />
                 <span>{recarregandoTurmas ? 'Atualizando...' : 'Atualizar'}</span>
               </button>
               <span className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
-                <span className="h-2.5 w-2.5 rounded-full bg-school-blue-600" /> Manhã
+                <span className="h-2 w-2 rounded-full bg-school-blue-600" /> Manhã
               </span>
               <span className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
-                <span className="h-2.5 w-2.5 rounded-full bg-school-gold-500" /> Tarde
+                <span className="h-2 w-2 rounded-full bg-school-gold-500" /> Tarde
               </span>
               <span className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
-                <span className="h-2.5 w-2.5 rounded-full bg-slate-700 dark:bg-slate-400" /> Noite
+                <span className="h-2 w-2 rounded-full bg-slate-700 dark:bg-slate-400" /> Noite
               </span>
             </div>
           </div>
@@ -1410,8 +1405,8 @@ export default function DashboardPage() {
                         <Users className="h-4 w-4" />
                       </span>
                       <div>
-                        <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wide">
-                          Grupo: {grupo.nomeGrupo}
+                      <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+                          Grupo {grupo.nomeGrupo}
                         </h4>
                         <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                           {grupo.turmas.length} {grupo.turmas.length === 1 ? 'turma vinculada' : 'turmas vinculadas'}
@@ -1441,7 +1436,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-school-blue-600 to-indigo-600 transition-all duration-500"
+                        className="h-full rounded-full bg-school-blue-700 dark:bg-school-blue-500 transition-[width] duration-300"
                         style={{ width: `${Math.max(3, grupo.ocupacao)}%` }}
                       />
                     </div>
@@ -1536,18 +1531,18 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Bloco: Inclusão (Estudantes com Laudo Médico & Disparo WhatsApp) - Altura alinhada com rolagem interna */}
-        <div className={`isometric-card rounded-2xl border border-slate-200/90 bg-white p-6 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface transition-all duration-300 flex flex-col justify-between ${
-          inclusaoExpandido ? 'lg:col-span-12 ring-2 ring-emerald-500/25 shadow-md' : 'lg:col-span-6 lg:h-[760px]'
+        {/* Bloco: Inclusão (Estudantes com Laudo Médico & Disparo WhatsApp) */}
+        <div className={`rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface transition-colors flex flex-col justify-between ${
+          inclusaoExpandido ? 'lg:col-span-12 ring-2 ring-school-blue-500/20' : 'lg:col-span-6 lg:h-[760px]'
         }`}>
           <div className="flex flex-col flex-1 min-h-0">
             <div className="border-b border-slate-100 pb-4 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="isometric-icon-3d flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-md shadow-emerald-700/30 shrink-0">
-                  <HeartHandshake className="h-5 w-5" />
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0">
+                  <HeartHandshake className="h-[18px] w-[18px]" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     Inclusão
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1557,8 +1552,8 @@ export default function DashboardPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-                  {totalLaudoMarcado} laudo(s) ({pctAlunadoComLaudoMarcado}%)
+                <span className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+                  {totalLaudoMarcado} laudo(s) • {pctAlunadoComLaudoMarcado}%
                 </span>
 
                 {/* Controles: Área Estendida (Maximize/Minimize) & Recolher/Expandir (Accordion) */}
@@ -1601,15 +1596,15 @@ export default function DashboardPage() {
             {!inclusaoRecolhido && (
               <div className="flex flex-col flex-1 min-h-0 transition-all duration-300">
                 {/* Banner Informativo Rápido */}
-                <div className="mt-4 flex items-center justify-between rounded-xl bg-emerald-50/70 p-3 text-xs dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/50 shrink-0">
+                <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 shrink-0">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="font-semibold text-emerald-900 dark:text-emerald-200">
-                      Laudo Médico Confirmado
+                    <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
+                    <span className="font-medium text-slate-700 dark:text-slate-200">
+                      Laudo médico confirmado
                     </span>
                   </div>
-                  <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                    {pctAlunadoComLaudoMarcado}% do alunado ({totalLaudoMarcado} estudantes)
+                  <span className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    {pctAlunadoComLaudoMarcado}% ({totalLaudoMarcado} estudantes)
                   </span>
                 </div>
 
@@ -1732,23 +1727,23 @@ export default function DashboardPage() {
       {/* Seção de Pendências & Alertas Cadastrais: Sem CPF, Sem Foto & Sem Telefone de Contato */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Bloco: Estudantes sem CPF Cadastrado */}
-        <div className="isometric-card rounded-2xl border border-amber-200/80 bg-amber-50/25 p-6 border-t-2 border-t-white/90 dark:border-t-amber-900/40 dark:border-amber-900/40 dark:bg-amber-950/15 flex flex-col justify-between">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface flex flex-col justify-between">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-200/50 pb-4 dark:border-amber-900/30">
-              <div className="flex items-start gap-3">
-                <div className="isometric-icon-3d flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-600/30 flex-shrink-0">
-                  <FileText className="h-5 w-5" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
+                  <FileText className="h-[18px] w-[18px]" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                     Estudantes sem CPF
                   </h3>
                 </div>
               </div>
 
-              <span className={`self-start sm:self-auto inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${estudantesSemCpf.length > 0
-                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
-                  : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+              <span className={`self-start sm:self-auto font-mono text-xs font-medium tabular-nums ${estudantesSemCpf.length > 0
+                  ? 'text-amber-700 dark:text-amber-400'
+                  : 'text-emerald-700 dark:text-emerald-400'
                 }`}>
                 {estudantesSemCpf.length} sem CPF
               </span>
@@ -1841,23 +1836,23 @@ export default function DashboardPage() {
         </div>
 
         {/* Bloco 2: Estudantes sem Foto Cadastrada */}
-        <div className="isometric-card rounded-2xl border border-slate-200/90 bg-white p-6 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface flex flex-col justify-between">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-              <div className="flex items-start gap-3">
-                <div className="isometric-icon-3d flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-600/30 flex-shrink-0">
-                  <CameraOff className="h-5 w-5" />
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
+                  <CameraOff className="h-[18px] w-[18px]" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    Estudantes sem Foto Cadastrada
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Estudantes sem foto
                   </h3>
                 </div>
               </div>
 
-              <span className={`self-start sm:self-auto inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${estudantesSemFoto.length > 0
-                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
-                  : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+              <span className={`self-start sm:self-auto font-mono text-xs font-medium tabular-nums ${estudantesSemFoto.length > 0
+                  ? 'text-amber-700 dark:text-amber-400'
+                  : 'text-emerald-700 dark:text-emerald-400'
                 }`}>
                 {estudantesSemFoto.length} pendente(s)
               </span>
@@ -1929,26 +1924,25 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Bloco 2: Alertas: Estudantes sem Telefone de Contato */}
-        <div className="isometric-card rounded-2xl border border-rose-200/80 bg-rose-50/20 p-6 border-t-2 border-t-white/90 dark:border-t-rose-900/40 dark:border-rose-900/40 dark:bg-rose-950/15 flex flex-col justify-between">
+        {/* Bloco 3: Alertas: Estudantes sem Telefone de Contato */}
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface flex flex-col justify-between">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-rose-200/50 pb-4 dark:border-rose-900/30">
-              <div className="flex items-start gap-3">
-                <div className="isometric-icon-3d flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-md shadow-rose-700/30 flex-shrink-0">
-                  <PhoneOff className="h-5 w-5" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
+                  <PhoneOff className="h-[18px] w-[18px]" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    Alertas: Sem Telefone de Contato
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Sem telefone de contato
                   </h3>
                 </div>
               </div>
 
-              <span className={`self-start sm:self-auto inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${estudantesSemTelefone.length > 0
-                  ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/70 dark:text-rose-200 border border-rose-200 dark:border-rose-800 animate-pulse'
-                  : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+              <span className={`self-start sm:self-auto font-mono text-xs font-medium tabular-nums ${estudantesSemTelefone.length > 0
+                  ? 'text-rose-700 dark:text-rose-400'
+                  : 'text-emerald-700 dark:text-emerald-400'
                 }`}>
-                <AlertTriangle className="h-3 w-3" />
                 {estudantesSemTelefone.length} sem telefone
               </span>
             </div>
@@ -2035,30 +2029,29 @@ export default function DashboardPage() {
       </div>
 
       {/* Bloco: Estatísticas do Tipo de Histórico Escolar */}
-      <div className="isometric-card rounded-2xl border border-slate-200/90 bg-white p-6 border-t-2 border-t-white/90 dark:border-t-slate-700/60 dark:border-school-dark-border dark:bg-school-dark-surface space-y-6">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="isometric-icon-3d flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-school-blue-500 to-school-blue-800 text-white shadow-md shadow-school-blue-800/30 flex-shrink-0">
-              <BarChart3 className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
+              <BarChart3 className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Estatísticas do Tipo de Histórico Escolar
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                Estatísticas do histórico escolar
               </h3>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              {statsHistorico.pctDefinitivo}% Regularizados
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+              {statsHistorico.pctDefinitivo}% regularizados
             </span>
             <Link
               href="/estudantes"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-school-blue-600 hover:text-school-blue-800 dark:text-school-gold-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-school-blue-700 hover:text-school-blue-900 dark:text-school-gold-400 hover:underline transition-colors"
             >
-              <span>Gerenciar na Secretaria</span>
-              <ExternalLink className="h-3 w-3" />
+              <span>Gerenciar na secretaria</span>
+              <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
             </Link>
           </div>
         </div>
@@ -2246,50 +2239,40 @@ export default function DashboardPage() {
         obterInfoTurma={obterInfoTurma}
       />
 
-      {/* Último Bloco do Dashboard: Próximos Eventos Escolares (Em Destaque Especial) */}
-      <div className="isometric-featured-card relative rounded-2xl border-2 border-purple-300/80 bg-gradient-to-b from-purple-50/40 via-white to-indigo-50/20 p-6 dark:border-purple-800/80 dark:bg-gradient-to-b dark:from-slate-900 dark:via-school-dark-surface dark:to-purple-950/20 overflow-hidden">
-        {/* Glow / Decoração em gradiente de fundo */}
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-purple-500/10 blur-3xl dark:bg-purple-600/15" />
-
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-purple-100 pb-4 dark:border-purple-900/50">
+      {/* Último Bloco do Dashboard: Próximos Eventos Escolares */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="isometric-icon-3d flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 via-indigo-600 to-school-blue-700 text-white shadow-md shadow-purple-600/30 flex-shrink-0">
-              <Calendar className="h-6 w-6" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-school-blue-50 text-school-blue-700 dark:bg-school-blue-950/60 dark:text-school-blue-300 flex-shrink-0">
+              <Calendar className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </div>
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                  Próximos Eventos Escolares
-                </h3>
-                <span className="inline-flex items-center gap-1 rounded-full bg-purple-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-xs">
-                  <Sparkles className="h-3 w-3" />
-                  Destaque da Agenda
-                </span>
-              </div>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                Próximos eventos escolares
+              </h3>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
               onClick={handleAtualizarEventos}
               disabled={recarregandoEventos}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-white/80 px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-100 dark:border-purple-800 dark:bg-slate-800 dark:text-purple-300 dark:hover:bg-slate-700 transition-all active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-colors active:scale-[0.98] disabled:opacity-50"
               title="Recarregar eventos diretamente do banco de dados"
             >
-              <RefreshCw className={`h-3.5 w-3.5 text-purple-600 dark:text-purple-400 ${recarregandoEventos ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 text-slate-500 dark:text-slate-400 ${recarregandoEventos ? 'animate-spin' : ''}`} strokeWidth={1.5} />
               <span>{recarregandoEventos ? 'Atualizando...' : 'Atualizar'}</span>
             </button>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-100 px-3 py-1 text-xs font-black text-purple-900 dark:bg-purple-950/80 dark:text-purple-200 border border-purple-200/80 dark:border-purple-800/80 shadow-xs">
-              <span className="h-2 w-2 rounded-full bg-purple-600 animate-ping" />
-              {dezProximosEventos.length} evento(s) na agenda
+            <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              {dezProximosEventos.length} na agenda
             </span>
             <Link
               href="/calendario"
-              className="inline-flex items-center gap-1 rounded-xl bg-purple-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-purple-700 shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-school-blue-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-school-blue-700 dark:bg-school-blue-600 dark:hover:bg-school-blue-500 transition-colors"
             >
-              <span>Abrir Calendário</span>
-              <ExternalLink className="h-3 w-3" />
+              <span>Abrir calendário</span>
+              <ExternalLink className="h-3 w-3" strokeWidth={1.5} />
             </Link>
           </div>
         </div>

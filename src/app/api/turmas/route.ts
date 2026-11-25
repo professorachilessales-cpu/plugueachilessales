@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { executeTursoQuery, checkIsTursoConfigured } from '@/lib/turso';
-import { isProfessorAdministrativo, isProfessorApoio, isDocenteAptoRegencia } from '@/lib/pareceres-ia';
+import { executeTursoQueries, checkIsTursoConfigured } from '@/lib/turso';
+import { isProfessorAdministrativo, isDocenteAptoRegencia } from '@/lib/pareceres-ia';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -39,25 +39,53 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // 1. Busca paralela de professores, usuários, vínculos e turmas para máxima performance
-    const [profRes, usersRes, tpRes, turmasRes] = await Promise.all([
-      executeTursoQuery('SELECT * FROM professores ORDER BY nome_completo ASC').catch((e) => {
-        console.warn('Aviso ao consultar professores em /api/turmas:', e);
-        return { rows: [] };
-      }),
-      executeTursoQuery('SELECT * FROM users ORDER BY created_at ASC').catch(() => ({ rows: [] })),
-      executeTursoQuery('SELECT * FROM turma_professores').catch(() => ({ rows: [] })),
-      executeTursoQuery('SELECT * FROM turmas ORDER BY nome ASC').catch((e) => {
-        console.error('Erro ao consultar turmas:', e);
-        return { rows: [] };
-      }),
-    ]);
+    // 1. Busca em lote único (1 round-trip HTTP) com apenas as colunas necessárias para máxima performance
+    const [profRes, usersRes, tpRes, turmasRes] = await executeTursoQueries(
+      [
+        {
+          sql: 'SELECT id, profile_id, nome_completo, tipo_profissional, funcao_escola, formacao, disciplinas, eh_apoio, eh_administrativo, ativo, cpf, email FROM professores ORDER BY nome_completo ASC',
+        },
+        {
+          sql: 'SELECT id, name, email, cpf, role FROM users ORDER BY created_at ASC',
+        },
+        {
+          sql: 'SELECT turma_id, professor_id FROM turma_professores',
+        },
+        {
+          sql: 'SELECT * FROM turmas ORDER BY nome ASC',
+        },
+      ],
+      { continueOnError: true }
+    );
 
-    const professores = profRes.rows || [];
-    const users = usersRes.rows || [];
-    const turmaProfessores = tpRes.rows || [];
+    const professores = (profRes?.rows || []).map((p: any) => {
+      if (typeof p.disciplinas === 'string') {
+        try {
+          return { ...p, disciplinas: JSON.parse(p.disciplinas) };
+        } catch {
+          return { ...p, disciplinas: [] };
+        }
+      }
+      return p;
+    });
+    const users = usersRes?.rows || [];
+    const turmaProfessores = tpRes?.rows || [];
 
-    const turmas = (turmasRes.rows || []).map((row: any) => {
+    // Índices O(1) para evitar varreduras repetidas por turma
+    const profMap = new Map<string, any>();
+    for (const p of professores) {
+      if (p?.id) profMap.set(p.id, p);
+    }
+
+    const tpByTurma = new Map<string, string[]>();
+    for (const tp of turmaProfessores) {
+      if (!tp?.turma_id || !tp?.professor_id) continue;
+      const list = tpByTurma.get(tp.turma_id);
+      if (list) list.push(tp.professor_id);
+      else tpByTurma.set(tp.turma_id, [tp.professor_id]);
+    }
+
+    const turmas = (turmasRes?.rows || []).map((row: any) => {
       // 2.1 Parse seguro de professores_ids
       let parsedProfs: string[] = [];
       if (row.professores_ids) {
@@ -68,14 +96,14 @@ export async function GET(req: NextRequest) {
         }
       }
       if (!Array.isArray(parsedProfs) || parsedProfs.length === 0) {
-        const relProfs = turmaProfessores.filter((tp: any) => tp.turma_id === row.id).map((tp: any) => tp.professor_id);
+        const relProfs = tpByTurma.get(row.id) || [];
         parsedProfs = relProfs.length > 0
           ? relProfs
           : (row.professor_regente_id ? [row.professor_regente_id] : []);
       }
 
       const validProfs = (parsedProfs || []).filter((id: string) => {
-        const prof = professores.find((p) => p.id === id);
+        const prof = profMap.get(id);
         if (!prof) return true;
         return isDocenteAptoRegencia(prof, users);
       });
@@ -90,7 +118,7 @@ export async function GET(req: NextRequest) {
         }
       }
       const validApoio = (parsedApoio || []).filter((id: string) => {
-        const prof = professores.find((p) => p.id === id);
+        const prof = profMap.get(id);
         return prof && !isProfessorAdministrativo(prof, users);
       });
 
@@ -108,12 +136,12 @@ export async function GET(req: NextRequest) {
       let regenteId = row.professor_regente_id;
       let regenteNome = row.professor_regente_nome;
       if (regenteId && !regenteNome) {
-        const found = professores.find((p: any) => p.id === regenteId);
+        const found = profMap.get(regenteId);
         if (found) regenteNome = found.nome_completo;
       }
       if (!regenteId && validProfs.length > 0) {
         regenteId = validProfs[0];
-        const found = professores.find((p: any) => p.id === regenteId);
+        const found = profMap.get(regenteId);
         if (found) regenteNome = found.nome_completo;
       }
 

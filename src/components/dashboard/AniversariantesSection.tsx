@@ -60,21 +60,20 @@ export function AniversariantesSection({
   const safeSemana = dadosAniversarios?.semana || [];
   const safeMes = dadosAniversarios?.mes || [];
   return (
-    <div className="isometric-featured-card overflow-hidden rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/60 via-white to-rose-50/30 p-6 border-b-2 border-b-amber-300 dark:border-amber-900/40 dark:border-b-amber-800 dark:bg-gradient-to-br dark:from-amber-950/20 dark:via-school-dark-surface dark:to-rose-950/20 dark:bg-school-dark-surface">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
       {/* Cabeçalho do Bloco */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-200/50 pb-4 dark:border-amber-900/30">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-pink-500 text-white shadow-md shadow-amber-500/25 flex-shrink-0 animate-pulse">
-            <Cake className="h-6 w-6" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 flex-shrink-0">
+            <Cake className="h-[18px] w-[18px]" strokeWidth={1.5} />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                Aniversariantes do Dia
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                Aniversariantes
               </h3>
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-400/10 dark:text-amber-300 border border-amber-500/20">
-                <Sparkles className="h-3 w-3 text-amber-500" />
-                Hoje, {dataHojeFormatada}
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                {dataHojeFormatada}
               </span>
             </div>
           </div>

@@ -414,7 +414,7 @@ export default function TurmasPage() {
 
   const [turmaSelecionada, setTurmaSelecionada] = useState<Turma | null>(null);
   const [recarregandoBanco, setRecarregandoBanco] = useState(false);
-  const [carregandoInicial, setCarregandoInicial] = useState(true);
+  const [carregandoInicial, setCarregandoInicial] = useState(() => turmas.length === 0);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
 
   // Estados do Modal de Progresso de Acesso ao Banco de Dados
@@ -438,7 +438,30 @@ export default function TurmasPage() {
   const sincronizacaoEmAndamentoRef = React.useRef(false);
   const montadoRef = React.useRef(false);
 
-  const carregandoDados = carregandoInicial || carregandoTurmas || recarregandoBanco;
+  const carregandoDados = (carregandoInicial || carregandoTurmas || recarregandoBanco) && turmas.length === 0;
+
+  // Índices memoizados O(1) para evitar varreduras repetidas de estudantes e faixa etária a cada render
+  const estudantesPorTurmaMap = React.useMemo(() => {
+    const map = new Map<string, typeof estudantes>();
+    for (const est of estudantes) {
+      if (!est.turma_id) continue;
+      const list = map.get(est.turma_id);
+      if (list) list.push(est);
+      else map.set(est.turma_id, [est]);
+    }
+    return map;
+  }, [estudantes]);
+
+  const analiseFaixaPorTurmaMap = React.useMemo(() => {
+    const map = new Map<string, AnaliseTurmaFaixaEtaria>();
+    const anoAtivo = Number(escolaConfig?.ano_letivo_ativo);
+    for (const turma of turmas) {
+      const lista = estudantesPorTurmaMap.get(turma.id) || [];
+      const anoRef = anoAtivo || Number(turma.ano_letivo) || 2026;
+      map.set(turma.id, analisarFaixaEtariaTurma(turma, lista, anoRef));
+    }
+    return map;
+  }, [turmas, estudantesPorTurmaMap, escolaConfig?.ano_letivo_ativo]);
 
   // Política de Busca Direta (Bypass de Cache) com Rastreamento de Progresso e Métricas
   const carregarGradeDiretoDoBanco = React.useCallback(async (abrirModal = true) => {
@@ -447,15 +470,31 @@ export default function TurmasPage() {
       return;
     }
     sincronizacaoEmAndamentoRef.current = true;
-
-    if (abrirModal) {
-      setModalProgressoBancoAberto(true);
-    }
     setRecarregandoBanco(true);
+    setErroCarregamento(null);
+
+    // Carga silenciosa inicial: evita dezenas de re-renders e delays artificiais do modal de progresso
+    if (!abrirModal) {
+      try {
+        const res = await refreshTurmasRef.current(false);
+        if (res && res.success === false && res.error) {
+          throw new Error(res.error);
+        }
+      } catch (e: any) {
+        console.error('Falha ao sincronizar dados com o banco:', e);
+        setErroCarregamento(e?.message || 'Falha na comunicação com o banco de dados.');
+      } finally {
+        setRecarregandoBanco(false);
+        setCarregandoInicial(false);
+        sincronizacaoEmAndamentoRef.current = false;
+      }
+      return;
+    }
+
+    setModalProgressoBancoAberto(true);
     setStatusProgressoBanco('loading');
     setProgressoBanco(5);
     setErroProgressoBanco(null);
-    setErroCarregamento(null);
 
     const tGeralStart = performance.now();
     const horaInicio = new Date().toLocaleTimeString('pt-BR');
@@ -513,8 +552,6 @@ export default function TurmasPage() {
         sessionStorage.removeItem('school_os_turmas');
         sessionStorage.removeItem('plugue_turmas');
       }
-
-      await new Promise((r) => setTimeout(r, 60));
       const t1Duracao = Math.round(performance.now() - t1Start);
       atualizarEtapa('cache', 'completed', t1Duracao);
       addLog(`Caches residuais limpos no navegador. Modo sem cache ativado (${t1Duracao}ms).`, 'info');
@@ -526,7 +563,7 @@ export default function TurmasPage() {
       const t2Start = performance.now();
       addLog('Disparando requisição HTTP para /api/turmas com controle anti-cache no-store...', 'info');
 
-      const res = await refreshTurmasRef.current();
+      const res = await refreshTurmasRef.current(true);
 
       if (res && res.success === false && res.error) {
         throw new Error(res.error);
@@ -538,31 +575,19 @@ export default function TurmasPage() {
       setProgressoBanco(65);
 
       // 3. Consulta de Turmas & Salas
-      atualizarEtapa('consulta', 'in_progress');
-      const t3Start = performance.now();
-      await new Promise((r) => setTimeout(r, 60));
-      const t3Duracao = Math.round(performance.now() - t3Start);
-      atualizarEtapa('consulta', 'completed', t3Duracao);
       const turmasAtuais = turmasRef.current;
       const totalTurmasRetornadas = (res && typeof res.count === 'number') ? res.count : turmasAtuais.length;
-      addLog(`${totalTurmasRetornadas} turma(s) recuperada(s) do banco de dados (${t3Duracao}ms).`, 'success');
+      atualizarEtapa('consulta', 'completed', 0);
+      addLog(`${totalTurmasRetornadas} turma(s) recuperada(s) do banco de dados.`, 'success');
       setProgressoBanco(82);
 
       // 4. Estruturação da Grade Horária
-      atualizarEtapa('grade', 'in_progress');
-      const t4Start = performance.now();
-      await new Promise((r) => setTimeout(r, 50));
-      const t4Duracao = Math.round(performance.now() - t4Start);
-      atualizarEtapa('grade', 'completed', t4Duracao);
+      atualizarEtapa('grade', 'completed', 0);
       addLog('Matriz curricular e horários semanais estruturados com validação de regência/apoio.', 'success');
       setProgressoBanco(93);
 
       // 5. Sincronização & Persistência Local
-      atualizarEtapa('sincronizacao', 'in_progress');
-      const t5Start = performance.now();
-      await new Promise((r) => setTimeout(r, 40));
-      const t5Duracao = Math.round(performance.now() - t5Start);
-      atualizarEtapa('sincronizacao', 'completed', t5Duracao);
+      atualizarEtapa('sincronizacao', 'completed', 0);
       addLog('Estado da aplicação sincronizado. Tela pronta para uso.', 'success');
       setProgressoBanco(100);
 
@@ -1010,27 +1035,31 @@ export default function TurmasPage() {
     <div className="space-y-6">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            <BookOpen className="h-7 w-7 text-school-blue-600 dark:text-school-gold-400" />
-            Gestão de Turmas & Grade Horária
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Controle de capacidade física, status de turmas, migração e salas de aula
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-school-blue-50 text-school-blue-700 dark:bg-school-blue-950/60 dark:text-school-blue-300 shrink-0">
+            <BookOpen className="h-5 w-5" strokeWidth={1.5} />
+          </div>
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+              Turmas e grade horária
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Capacidade física, status de turmas, migração e salas de aula
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setModalProgressoBancoAberto(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             title="Visualizar o modal de progresso e status de acesso ao banco de dados"
           >
-            <Database className="h-4 w-4 text-school-blue-600 dark:text-school-gold-400" />
-            <span>Progresso do Banco</span>
+            <Database className="h-4 w-4 text-slate-500 dark:text-slate-400" strokeWidth={1.5} />
+            <span>Progresso do banco</span>
             {statusProgressoBanco === 'loading' ? (
-              <span className="flex h-2 w-2 rounded-full bg-blue-500 animate-ping" />
+              <span className="flex h-2 w-2 rounded-full bg-blue-500" />
             ) : statusProgressoBanco === 'success' ? (
               <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
             ) : statusProgressoBanco === 'error' ? (
@@ -1042,21 +1071,21 @@ export default function TurmasPage() {
             type="button"
             disabled={carregandoDados}
             onClick={() => carregarGradeDiretoDoBanco(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-all disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 transition-colors disabled:opacity-50 cursor-pointer"
             title="Limpar qualquer cache local e recarregar os dados diretamente do banco de dados com progresso em tela"
           >
-            <RefreshCw className={`h-4 w-4 text-school-blue-600 dark:text-school-gold-400 ${carregandoDados ? 'animate-spin' : ''}`} />
-            <span>{carregandoDados ? 'Sincronizando...' : 'Atualizar do Banco'}</span>
+            <RefreshCw className={`h-4 w-4 text-slate-500 dark:text-slate-400 ${carregandoDados ? 'animate-spin' : ''}`} strokeWidth={1.5} />
+            <span>{carregandoDados ? 'Sincronizando...' : 'Atualizar do banco'}</span>
           </button>
 
           {(role === 'admin' || role === 'direcao') && (
             <button
               disabled={carregandoDados}
               onClick={() => setModalNovaTurmaAberto(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-school-blue-800 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-school-blue-800/25 hover:bg-school-blue-700 transition-all dark:bg-school-blue-600 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg bg-school-blue-800 px-4 py-2 text-xs font-medium text-white hover:bg-school-blue-700 transition-colors dark:bg-school-blue-600 dark:hover:bg-school-blue-500 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
             >
-              <Plus className="h-4 w-4" />
-              <span>Cadastrar Nova Turma</span>
+              <Plus className="h-4 w-4" strokeWidth={1.5} />
+              <span>Nova turma</span>
             </button>
           )}
         </div>
@@ -1150,15 +1179,15 @@ export default function TurmasPage() {
 
       {/* Barra de Filtro por Grupos de Turmas */}
       <div className={`flex items-center gap-1.5 overflow-x-auto pb-1 text-xs transition-opacity ${carregandoDados ? 'opacity-50 pointer-events-none' : ''}`}>
-        <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 whitespace-nowrap mr-1">
-          Grupos:
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap mr-1">
+          Grupos
         </span>
         <button
           disabled={carregandoDados}
           onClick={() => setFiltroGrupo('todos')}
-          className={`rounded-xl px-3 py-1.5 font-bold transition-all whitespace-nowrap ${
+          className={`rounded-lg px-3 py-1.5 font-medium transition-colors whitespace-nowrap ${
             filtroGrupo === 'todos'
-              ? 'bg-school-blue-800 text-white shadow-sm dark:bg-school-blue-600'
+              ? 'bg-school-blue-800 text-white dark:bg-school-blue-600'
               : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
           }`}
         >
@@ -1171,15 +1200,15 @@ export default function TurmasPage() {
               key={g}
               disabled={carregandoDados}
               onClick={() => setFiltroGrupo(g)}
-              className={`rounded-xl px-3 py-1.5 font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+              className={`rounded-lg px-3 py-1.5 font-medium transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                 filtroGrupo === g
-                  ? 'bg-school-blue-800 text-white shadow-sm dark:bg-school-blue-600'
+                  ? 'bg-school-blue-800 text-white dark:bg-school-blue-600'
                   : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
               }`}
             >
               <span>{g}</span>
               {qtd > 0 && (
-                <span className={`rounded-full px-1.5 py-0.2 text-[10px] ${filtroGrupo === g ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}>
+                <span className={`font-mono text-[11px] tabular-nums ${filtroGrupo === g ? 'text-white/80' : 'text-slate-400 dark:text-slate-500'}`}>
                   {qtd}
                 </span>
               )}
@@ -1224,7 +1253,8 @@ export default function TurmasPage() {
           {turmas
             .filter((t) => filtroGrupo === 'todos' || t.grupo === filtroGrupo)
             .map((turma) => {
-          const alunosMatriculados = estudantes.filter((e) => e.turma_id === turma.id).length;
+          const estudantesTurma = estudantesPorTurmaMap.get(turma.id) || [];
+          const alunosMatriculados = estudantesTurma.length;
           const pctOcupacao = Math.min(100, Math.round((alunosMatriculados / turma.capacidade) * 100));
           const isSelected = turmaSelecionada?.id === turma.id;
           const isAtiva = turma.ativa !== false;
@@ -1233,13 +1263,13 @@ export default function TurmasPage() {
             <div
               key={turma.id}
               onClick={() => !carregandoDados && setTurmaSelecionada(turma)}
-              className={`rounded-2xl border p-5 transition-all duration-200 ${
+              className={`rounded-2xl border p-5 transition-colors ${
                 carregandoDados ? 'pointer-events-none opacity-60 cursor-not-allowed' : 'cursor-pointer'
               } ${
                 isSelected
-                  ? 'border-school-blue-600 bg-blue-50/50 shadow-md ring-2 ring-school-blue-600/30 dark:border-school-gold-400 dark:bg-slate-800/90'
+                  ? 'border-school-blue-600 bg-blue-50/40 ring-2 ring-school-blue-600/20 dark:border-school-gold-400 dark:bg-slate-800/90'
                   : isAtiva
-                  ? 'border-slate-200 bg-white hover:border-slate-300 dark:border-school-dark-border dark:bg-school-dark-surface'
+                  ? 'border-slate-200/90 bg-white hover:border-slate-300 dark:border-school-dark-border dark:bg-school-dark-surface'
                   : 'border-dashed border-rose-300 bg-rose-50/20 opacity-80 hover:opacity-100 dark:border-rose-900/40 dark:bg-rose-950/10'
               }`}
             >
@@ -1247,39 +1277,39 @@ export default function TurmasPage() {
                 <div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span
-                      className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                      className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-medium capitalize ${
                         turma.turno === 'manha'
-                          ? 'bg-blue-100 text-school-blue-800 dark:bg-blue-950 dark:text-blue-300'
+                          ? 'bg-blue-50 text-school-blue-800 dark:bg-blue-950 dark:text-blue-300'
                           : turma.turno === 'tarde'
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                          : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200'
+                          ? 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                          : 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
                       }`}
                     >
                       {turma.turno}
                     </span>
                     {turma.grupo && (
-                      <span className="inline-block rounded-md bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60">
+                      <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         {turma.grupo}
                       </span>
                     )}
                     {/* Badge Status da Turma */}
                     {isAtiva ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-900/60">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                         Ativa
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/70 dark:border-rose-900/60">
-                        <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
+                      <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
                         Inativa
                       </span>
                     )}
                   </div>
-                  <h4 className="mt-2 text-sm font-black text-slate-900 dark:text-white line-clamp-1">
+                  <h4 className="mt-2 text-sm font-semibold text-slate-900 dark:text-white line-clamp-1">
                     {turma.nome}
                   </h4>
                 </div>
-                <div className="text-right text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <div className="text-right text-xs font-mono text-slate-500 dark:text-slate-400">
                   {turma.sala}
                 </div>
               </div>
@@ -1308,11 +1338,9 @@ export default function TurmasPage() {
 
               {/* Indicador de Faixa Etária e Distorção Idade-Série */}
               {(() => {
-                const estudantesTurma = estudantes.filter((e) => e.turma_id === turma.id);
-                const anoLetivoRef = Number(escolaConfig?.ano_letivo_ativo) || Number(turma.ano_letivo) || 2026;
-                const analiseFaixa = analisarFaixaEtariaTurma(turma, estudantesTurma, anoLetivoRef);
+                const analiseFaixa = analiseFaixaPorTurmaMap.get(turma.id);
 
-                if (alunosMatriculados === 0) return null;
+                if (alunosMatriculados === 0 || !analiseFaixa) return null;
 
                 if (analiseFaixa.temAlunosForaDaFaixa) {
                   return (
@@ -1527,22 +1555,26 @@ export default function TurmasPage() {
       ) : turmaSelecionada ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-school-dark-border dark:bg-school-dark-surface">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Clock className="h-5 w-5 text-school-blue-600 dark:text-school-gold-400" />
-                Grade Horária Semanal: {turmaSelecionada.nome}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Horários de aula, docentes e links diretos para reuniões virtuais / Google Meet
-              </p>
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0">
+                <Clock className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Grade horária semanal: {turmaSelecionada.nome}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Horários de aula, docentes e links de reuniões
+                </p>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
               {(() => {
                 const turmaAtual = turmas.find((t) => t.id === turmaSelecionada.id) || turmaSelecionada;
-                const estudantesTurmaSel = estudantes.filter((e) => e.turma_id === turmaAtual.id);
+                const estudantesTurmaSel = estudantesPorTurmaMap.get(turmaAtual.id) || [];
                 const anoLetivoRef = Number(escolaConfig?.ano_letivo_ativo) || Number(turmaAtual.ano_letivo) || 2026;
-                const analiseFaixaSel = analisarFaixaEtariaTurma(turmaAtual, estudantesTurmaSel, anoLetivoRef);
+                const analiseFaixaSel = analiseFaixaPorTurmaMap.get(turmaAtual.id) || analisarFaixaEtariaTurma(turmaAtual, estudantesTurmaSel, anoLetivoRef);
 
                 return (
                   <button

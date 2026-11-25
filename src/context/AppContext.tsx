@@ -153,14 +153,14 @@ interface AppContextType {
   updateEstudante: (id: string, updates: Partial<Estudante>) => void | Promise<void>;
   deleteEstudante: (id: string) => void | Promise<void>;
   addDocumentoToEstudante: (estudanteId: string, doc: Omit<DocumentoEstudante, 'id' | 'created_at' | 'estudante_id'>) => void;
-  refreshEstudantes: () => Promise<void>;
+  refreshEstudantes: (force?: boolean) => Promise<void>;
 
   // Ações Turmas & Controle de Status / Migração
   addTurma: (turma: Omit<Turma, 'id' | 'created_at' | 'grade_horaria'>) => void;
   updateTurma: (id: string, updates: Partial<Turma>) => void;
   toggleStatusTurma: (turmaId: string, novaAtiva: boolean) => Promise<void>;
   migrarEstudantes: (estudantesIds: string[], turmaOrigemId: string, turmaDestinoId: string) => Promise<void>;
-  refreshTurmas: () => Promise<void | { success: boolean; count?: number; error?: string }>;
+  refreshTurmas: (force?: boolean) => Promise<void | { success: boolean; count?: number; error?: string }>;
   carregandoTurmas: boolean;
 
   // Ações Auditoria
@@ -171,7 +171,7 @@ interface AppContextType {
   addProfessor: (prof: Omit<Professor, 'id' | 'created_at'>) => void;
   updateProfessor: (id: string, updates: Partial<Professor>) => void;
   deleteProfessor: (id: string) => Promise<void>;
-  refreshProfessores: () => Promise<void>;
+  refreshProfessores: (force?: boolean) => Promise<void>;
   toggleProfessorApoio: (id: string) => void;
   toggleProfessorAdministrativo: (id: string) => void;
   addFaltaProfessor: (falta: Omit<FaltaProfessor, 'id' | 'created_at'>) => Promise<FaltaProfessor> | void;
@@ -187,7 +187,7 @@ interface AppContextType {
   addEvento: (evento: Omit<EventoEscolar, 'id' | 'created_at'>) => void | Promise<any>;
   updateEvento: (id: string, evento: Partial<EventoEscolar>) => void | Promise<any>;
   deleteEvento: (id: string, aPartirDeAno?: number) => void | Promise<any>;
-  refreshEventos: () => Promise<void>;
+  refreshEventos: (force?: boolean) => Promise<void>;
   addCategoriaEvento: (cat: Omit<CalendarioCategoria, 'id'>) => Promise<{ success: boolean; error?: string }>;
   updateCategoriaEvento: (id: string, cat: Partial<CalendarioCategoria>) => Promise<{ success: boolean; error?: string }>;
   deleteCategoriaEvento: (id: string) => Promise<{ success: boolean; error?: string }>;
@@ -262,6 +262,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     turmasRef.current = turmas;
   }, [turmas]);
+
+  const estudantesRef = useRef<Estudante[]>(estudantes);
+  useEffect(() => {
+    estudantesRef.current = estudantes;
+  }, [estudantes]);
+
+  const eventosRef = useRef<EventoEscolar[]>(eventos);
+  useEffect(() => {
+    eventosRef.current = eventos;
+  }, [eventos]);
+
+  // Controle de frescor (stale-while-revalidate) para evitar reconsultas redundantes ao trocar de tela no menu lateral
+  const lastSyncRef = useRef<{ estudantes: number; turmas: number; professores: number; eventos: number }>({
+    estudantes: 0,
+    turmas: 0,
+    professores: 0,
+    eventos: 0,
+  });
+  const SYNC_COOLDOWN_MS = 15000;
 
   // O administrador e a direção possuem permissão total de alternância. O professor logado não pode alternar para outro perfil.
   const isAdminSession = authenticatedUser 
@@ -1364,7 +1383,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const refreshEstudantes = useCallback(async () => {
+  const refreshEstudantes = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && estudantesRef.current.length > 0 && now - lastSyncRef.current.estudantes < SYNC_COOLDOWN_MS) {
+      return;
+    }
     try {
       const res = await fetch(`/api/turso/data?_t=${Date.now()}`, {
         cache: 'no-store',
@@ -1377,6 +1400,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data && Array.isArray(json.data.estudantes)) {
+          lastSyncRef.current.estudantes = Date.now();
           const tTurmas = json.data.turmas || turmasRef.current;
           const cleanEst = json.data.estudantes.map((e: Estudante) => {
             const turmaCorrespondente = (!e.turma_id || String(e.turma_id).trim() === '') && e.turma_nome
@@ -1544,7 +1568,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const refreshTurmas = useCallback(async () => {
+  const refreshTurmas = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && turmasRef.current.length > 0 && now - lastSyncRef.current.turmas < SYNC_COOLDOWN_MS) {
+      return { success: true, count: turmasRef.current.length };
+    }
     setCarregandoTurmas(true);
     try {
       let tTurmas: Turma[] | null = null;
@@ -1563,7 +1591,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
         if (resFast.ok) {
           const jsonFast = await resFast.json();
-          if (jsonFast.success && Array.isArray(jsonFast.data) && jsonFast.data.length > 0) {
+          if (jsonFast.success && Array.isArray(jsonFast.data)) {
             tTurmas = jsonFast.data;
           }
         }
@@ -1591,24 +1619,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if (Array.isArray(tTurmas) && tTurmas.length > 0) {
+      if (Array.isArray(tTurmas)) {
+        const profById = new Map<string, any>();
+        for (const p of cleanProf) {
+          if (p?.id) profById.set(p.id, p);
+        }
+        const hasProfsLoaded = profById.size > 0;
+
         const cleanTurmas = tTurmas.map((t: Turma) => {
           const rawProfs = t.professores_ids || (t.professor_regente_id ? [t.professor_regente_id] : []);
-          const pIds = rawProfs.filter((pid: string) => {
-            const prof = cleanProf.find((p: any) => p.id === pid);
-            return prof && !isProfessorAdministrativo(prof, tUsers) && !isProfessorApoio(prof);
-          });
+          const pIds = hasProfsLoaded
+            ? rawProfs.filter((pid: string) => {
+                const prof = profById.get(pid);
+                return prof && !isProfessorAdministrativo(prof, tUsers) && !isProfessorApoio(prof);
+              })
+            : rawProfs;
           let regId = t.professor_regente_id;
           let regNome = t.professor_regente_nome;
-          const regProf = cleanProf.find((p: any) => p.id === regId);
+          const regProf = regId ? profById.get(regId) : undefined;
           if (regProf && (isProfessorAdministrativo(regProf, tUsers) || isProfessorApoio(regProf))) {
             regId = pIds[0] || undefined;
-            regNome = regId ? cleanProf.find((p: any) => p.id === regId)?.nome_completo : undefined;
+            regNome = regId ? profById.get(regId)?.nome_completo : undefined;
           }
-          const cleanApoio = (t.equipe_apoio_ids || []).filter((pid: string) => {
-            const prof = cleanProf.find((p: any) => p.id === pid);
-            return prof && !isProfessorAdministrativo(prof, tUsers);
-          });
+          const cleanApoio = hasProfsLoaded
+            ? (t.equipe_apoio_ids || []).filter((pid: string) => {
+                const prof = profById.get(pid);
+                return prof && !isProfessorAdministrativo(prof, tUsers);
+              })
+            : (t.equipe_apoio_ids || []);
           return {
             ...t,
             professores_ids: pIds,
@@ -1618,6 +1656,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           };
         });
         setTurmas(cleanTurmas);
+        lastSyncRef.current.turmas = Date.now();
         try {
           localStorage.setItem('school_os_turmas', JSON.stringify(cleanTurmas));
         } catch {}
@@ -1833,7 +1872,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const refreshProfessores = async () => {
+  const refreshProfessores = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && professoresRef.current.length > 0 && now - lastSyncRef.current.professores < SYNC_COOLDOWN_MS) {
+      return;
+    }
     try {
       const res = await fetch(`/api/professores?_t=${Date.now()}`, {
         cache: 'no-store',
@@ -1846,6 +1889,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
+          lastSyncRef.current.professores = Date.now();
           const {
             professores: freshProfessores,
             faltasProfessores: freshFaltas,
@@ -1878,7 +1922,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       console.error('Erro ao recarregar professores diretamente da API:', err);
       throw err;
     }
-  };
+  }, []);
 
   const deleteProfessor = async (id: string) => {
     const prof = professores.find((p) => p.id === id);
@@ -2249,7 +2293,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const refreshEventos = useCallback(async () => {
+  const refreshEventos = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && eventosRef.current.length > 0 && now - lastSyncRef.current.eventos < SYNC_COOLDOWN_MS) {
+      return;
+    }
     try {
       const res = await fetch(`/api/calendario/eventos?t=${Date.now()}`, {
         cache: 'no-store',
@@ -2262,6 +2310,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const json = await res.json();
         const lista = json.success && Array.isArray(json.data) ? json.data : Array.isArray(json) ? json : null;
         if (lista) {
+          lastSyncRef.current.eventos = Date.now();
           setEventos(lista);
           try {
             localStorage.setItem('school_os_eventos', JSON.stringify(lista));

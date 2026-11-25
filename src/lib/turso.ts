@@ -196,6 +196,85 @@ export interface TursoStatement {
 }
 
 /**
+ * Executa múltiplas queries de leitura/escrita em uma única requisição HTTP ao Turso (/v2/pipeline).
+ * Reduz drasticamente a latência de rede ao evitar múltiplos round-trips paralelos.
+ */
+export async function executeTursoQueries<T = any>(
+  statements: TursoStatement[],
+  options: { continueOnError?: boolean } = {}
+): Promise<TursoQueryResult<T>[]> {
+  if (!statements || statements.length === 0) return [];
+
+  const httpUrl = `${getTursoHttpUrl()}/v2/pipeline`;
+  const requests: any[] = [
+    ...statements.map((stmt) => ({
+      type: 'execute',
+      stmt: {
+        sql: stmt.sql,
+        args: formatTursoArgs(stmt.args || []),
+      },
+    })),
+    { type: 'close' },
+  ];
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  const authToken = getTursoAuthToken();
+  if (authToken) {
+    headers['Authorization'] = `Bearer ${authToken}`;
+  }
+
+  const response = await fetch(httpUrl, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ requests }),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Erro Turso Batch HTTP [${response.status}]: ${errorText || response.statusText}`);
+  }
+
+  const data = await response.json();
+  const results = data.results || [];
+
+  return statements.map((_, idx) => {
+    const executeResult = results[idx];
+    if (executeResult?.type === 'error') {
+      if (options.continueOnError) {
+        return { rows: [], rowsAffected: 0 };
+      }
+      throw new Error(`Erro de execução SQL no Turso (batch #${idx}): ${executeResult.error?.message || 'Falha desconhecida'}`);
+    }
+
+    const result = executeResult?.response?.result;
+    if (!result) {
+      return { rows: [], rowsAffected: 0 };
+    }
+
+    const cols: string[] = result.cols?.map((c: any) => c.name) || [];
+    const rows: T[] = (result.rows || []).map((rowValues: any[]) => {
+      const obj: any = {};
+      cols.forEach((colName, colIdx) => {
+        const cell = rowValues[colIdx];
+        obj[colName] = cell?.value !== undefined ? cell.value : null;
+      });
+      return obj as T;
+    });
+
+    return {
+      rows,
+      rowsAffected: result.affected_row_count || 0,
+      lastInsertRowid: result.last_insert_rowid,
+    };
+  });
+}
+
+/**
  * Executa uma transação atômica completa (BEGIN TRANSACTION ... COMMIT) no Turso.
  * Se qualquer comando falhar, a transação inteira sofre rollback e lança exceção.
  */

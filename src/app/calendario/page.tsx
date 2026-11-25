@@ -573,19 +573,26 @@ export default function CalendarioPage() {
 
       {/* Header Principal da Página */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-              Calendário & Eventos Escolares
-            </h1>
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
-              <CalendarDays className="h-3.5 w-3.5" />
-              Ano Letivo {escolaConfig.ano_letivo_ativo || 2026}
-            </span>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-school-blue-50 text-school-blue-700 dark:bg-school-blue-950/60 dark:text-school-blue-300 shrink-0">
+            <CalendarDays className="h-5 w-5" strokeWidth={1.5} />
+          </div>
+          <div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                Calendário e eventos
+              </h1>
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                Ano letivo {escolaConfig.ano_letivo_ativo || 2026}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Agenda institucional, datas comemorativas e eventos pedagógicos
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Botão de Exportação do PDF do Mês Corrente */}
           <BotaoExportarCalendarioPdf
             eventos={categoriaFiltro !== 'todas' ? eventosVisiveis : todosEventosPermitidos}
@@ -598,9 +605,9 @@ export default function CalendarioPage() {
 
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-school-dark-border dark:bg-school-dark-surface dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-school-dark-border dark:bg-school-dark-surface dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <Printer className="h-4 w-4 text-slate-500" />
+            <Printer className="h-4 w-4 text-slate-500 dark:text-slate-400" strokeWidth={1.5} />
             Imprimir
           </button>
 
@@ -611,10 +618,10 @@ export default function CalendarioPage() {
                 cancelarEdicaoCategoria();
                 setModalCategoriasAberto(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50/80 px-3.5 py-2 text-sm font-semibold text-purple-700 shadow-sm transition hover:bg-purple-100 dark:border-purple-900/50 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-900/60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-school-dark-border dark:bg-school-dark-surface dark:text-slate-200 dark:hover:bg-slate-700"
             >
-              <Palette className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-              Gerenciar Categorias
+              <Palette className="h-4 w-4 text-slate-500 dark:text-slate-400" strokeWidth={1.5} />
+              Categorias
             </button>
           )}
 
@@ -623,13 +630,13 @@ export default function CalendarioPage() {
             <button
               onClick={handleSincronizarFuncionarios}
               disabled={sincronizandoFuncionarios}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-sm font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-school-dark-border dark:bg-school-dark-surface dark:text-slate-200 dark:hover:bg-slate-700"
               title="Acessar a tabela de professores e sincronizar aniversários em recorrência ativa"
             >
               {sincronizandoFuncionarios ? (
-                <RotateCcw className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400" />
+                <RotateCcw className="h-4 w-4 animate-spin text-slate-500 dark:text-slate-400" strokeWidth={1.5} />
               ) : (
-                <Users className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <Users className="h-4 w-4 text-slate-500 dark:text-slate-400" strokeWidth={1.5} />
               )}
               <span>{sincronizandoFuncionarios ? 'Sincronizando...' : 'Sincronizar funcionários'}</span>
             </button>
@@ -643,89 +650,75 @@ export default function CalendarioPage() {
                 setFormEvento(getInitialFormEvento());
                 setModalNovoEventoAberto(true);
               }}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-600 dark:hover:bg-blue-700"
+              className="inline-flex items-center gap-2 rounded-lg bg-school-blue-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-school-blue-700 focus:outline-none focus:ring-2 focus:ring-school-blue-500 focus:ring-offset-2 dark:bg-school-blue-600 dark:hover:bg-school-blue-500"
             >
-              <Plus className="h-4 w-4" />
-              Novo Evento
+              <Plus className="h-4 w-4" strokeWidth={1.5} />
+              Novo evento
             </button>
           )}
         </div>
       </div>
 
-      {/* Métricas e Resumos Rápidos das Categorias (Alto Contraste) */}
+      {/* Métricas e Resumos Rápidos das Categorias */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4 print:grid-cols-4">
         {/* Total de Eventos */}
-        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs transition hover:shadow-sm dark:border-school-dark-border dark:bg-school-dark-surface relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600" />
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Total de Eventos</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
-              <CalendarIcon className="h-4 w-4" />
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">Total de eventos</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-school-blue-50 text-school-blue-700 dark:bg-school-blue-950/60 dark:text-school-blue-300">
+              <CalendarIcon className="h-4 w-4" strokeWidth={1.5} />
             </div>
           </div>
-          <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white">
-            {categoriaFiltro === 'todas' ? todosEventosPermitidos.length : `${eventosVisiveis.length} de ${todosEventosPermitidos.length}`}
+          <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">
+            {categoriaFiltro === 'todas' ? todosEventosPermitidos.length : `${eventosVisiveis.length} / ${todosEventosPermitidos.length}`}
           </p>
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             {categoriaFiltro === 'todas'
-              ? (role === 'professor' ? 'No seu perfil docente' : 'No cronograma escolar geral')
+              ? (role === 'professor' ? 'No seu perfil docente' : 'Cronograma geral')
               : 'Filtrado no momento'}
           </span>
         </div>
 
-        {/* 3 Primeiras categorias com cards dinâmicos em Alto Contraste */}
+        {/* 3 Primeiras categorias com cards dinâmicos */}
         {categoriasDisponiveis.slice(0, 3).map((cat) => {
           const count = todosEventosPermitidos.filter((e) => eventoCorrespondeCategoria(e, cat.id)).length;
 
           return (
             <div
               key={cat.id}
-              className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs transition hover:shadow-sm dark:border-school-dark-border dark:bg-school-dark-surface relative overflow-hidden"
+              className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface relative overflow-hidden"
             >
-              {/* Barra de destaque superior na cor da categoria */}
-              <div
-                className="absolute top-0 left-0 right-0 h-1"
-                style={{ backgroundColor: cat.cor_hex }}
-              />
-
               <div className="flex items-center justify-between gap-1">
-                <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className="h-2.5 w-2.5 rounded-full shrink-0 shadow-xs ring-1 ring-black/10"
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: cat.cor_hex }}
                   />
                   <span
-                    className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate"
+                    className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate"
                     title={cat.nome}
                   >
                     {cat.nome}
                   </span>
                 </div>
-                <div
-                  className="flex h-7 w-7 items-center justify-center rounded-lg shrink-0"
-                  style={{
-                    backgroundColor: `${cat.cor_hex}18`,
-                    color: cat.cor_hex,
-                  }}
-                >
-                  <Tag className="h-3.5 w-3.5" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 shrink-0">
+                  <Tag className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </div>
               </div>
 
-              {/* Número com alto contraste absoluto */}
-              <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white">
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">
                 {count}
               </p>
 
-              <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold">
+              <div className="mt-1 flex items-center gap-1 text-xs">
                 {cat.visivel_docentes ? (
                   <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                    <Eye className="h-3 w-3" />
-                    Visível aos professores
+                    <Eye className="h-3 w-3" strokeWidth={1.5} />
+                    Visível aos docentes
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
-                    <EyeOff className="h-3 w-3" />
+                    <EyeOff className="h-3 w-3" strokeWidth={1.5} />
                     Exclusivo da gestão
                   </span>
                 )}

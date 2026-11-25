@@ -247,9 +247,9 @@ export default function ProfessoresPage() {
     startSimulation
   } = useApp();
 
-  // Estados de Carregamento em Tempo Real (Zero Cache)
-  const [carregandoDados, setCarregandoDados] = useState<boolean>(true);
-  const [dadosCarregadosComSucesso, setDadosCarregadosComSucesso] = useState<boolean>(false);
+  // Estados de Carregamento em Tempo Real (renderiza imediatamente se já houver dados em memória)
+  const [carregandoDados, setCarregandoDados] = useState<boolean>(() => professores.length === 0);
+  const [dadosCarregadosComSucesso, setDadosCarregadosComSucesso] = useState<boolean>(() => professores.length > 0);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
   const [recarregandoManual, setRecarregandoManual] = useState<boolean>(false);
   const [ultimaAtualizacao, setUltimaAtualizacao] = useState<Date | null>(null);
@@ -259,30 +259,32 @@ export default function ProfessoresPage() {
   const [excluindoProfessor, setExcluindoProfessor] = useState<boolean>(false);
 
   // Função para buscar dados frescos diretamente da API/banco
-  const carregarDadosFrescos = async (isBackground = false) => {
-    if (!isBackground) {
+  const carregarDadosFrescos = async (isBackground = false, force = false) => {
+    if (!isBackground && professores.length === 0) {
       setCarregandoDados(true);
-    } else {
+    } else if (force) {
       setRecarregandoManual(true);
     }
     setErroCarregamento(null);
 
     try {
-      await refreshProfessores();
+      await refreshProfessores(force);
       setDadosCarregadosComSucesso(true);
       setUltimaAtualizacao(new Date());
     } catch (err: any) {
       console.error('Erro ao consultar banco de dados em tempo real:', err);
-      setErroCarregamento(err?.message || 'Falha ao conectar com o banco de dados. Verifique a conexão.');
+      if (professores.length === 0) {
+        setErroCarregamento(err?.message || 'Falha ao conectar com o banco de dados. Verifique a conexão.');
+      }
     } finally {
       setCarregandoDados(false);
       setRecarregandoManual(false);
     }
   };
 
-  // Carga fresca na montagem inicial (Zero Cache)
+  // Carga inicial não-bloqueante quando já existem dados em memória
   useEffect(() => {
-    carregarDadosFrescos();
+    carregarDadosFrescos(professores.length > 0, false);
   }, []);
 
   // Refetch automático ao refocar a janela (refetchOnWindowFocus)

@@ -6,8 +6,6 @@ import {
   Quote as QuoteIcon, 
   RefreshCw, 
   GraduationCap, 
-  Zap, 
-  ShieldCheck, 
   Sparkles
 } from 'lucide-react';
 import LoginConstellationCanvas from './LoginConstellationCanvas';
@@ -269,38 +267,6 @@ export default function LoginVisualShowcase({
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Badge 2: Base Esquerda — Sincronização em Tempo Real */}
-          <div 
-            className="absolute -bottom-4 -left-4 sm:-bottom-5 sm:-left-5 z-20 animate-entrance-badge-2 animate-desktop-float-2 pointer-events-none"
-          >
-            <div className="flex items-center gap-2.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-emerald-400/40 p-2.5 sm:p-3 shadow-xl shadow-emerald-500/10 backdrop-blur-xl">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md">
-                <Zap className="h-4 w-4" />
-              </div>
-              <div className="text-left">
-                <p className="text-[11px] font-bold text-slate-900 dark:text-white leading-tight">
-                  Sincronização Ativa
-                </p>
-                <div className="flex items-center gap-1.5 pt-0.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse-ring" />
-                  <span className="text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
-                    Tempo Real • PWA
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Badge 3: Centro / Flutuante — Segurança 256-bit */}
-          <div 
-            className="hidden xl:flex absolute top-1/2 -left-8 -translate-y-1/2 z-20 animate-entrance-badge-3 animate-desktop-float-3 pointer-events-none items-center gap-2 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-school-blue-400/30 px-3 py-1.5 shadow-lg backdrop-blur-lg"
-          >
-            <ShieldCheck className="h-4 w-4 text-school-blue-600 dark:text-school-blue-400" />
-            <span className="text-[10px] font-bold text-slate-800 dark:text-slate-200">
-              SSL / TLS 256-bit
-            </span>
           </div>
 
         </div>

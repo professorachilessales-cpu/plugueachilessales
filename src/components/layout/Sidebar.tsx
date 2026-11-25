@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
@@ -19,6 +19,9 @@ import {
   ChevronRight,
   GraduationCap,
   LogOut,
+  Server,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { AllowedModule } from '@/lib/types';
 
@@ -30,22 +33,62 @@ interface SidebarProps {
 export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
   const pathname = usePathname() || '';
   const { role, sidebarCollapsed, toggleSidebarCollapsed, currentUser, authenticatedUser, logout, professores } = useApp();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [serverIp, setServerIp] = useState<string | null>(null);
+  const [serverPort, setServerPort] = useState<string | null>(null);
+  const [copiedIp, setCopiedIp] = useState(false);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/server-info')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        if (data?.ip) {
+          setServerIp(data.ip);
+          if (data.port) setServerPort(String(data.port));
+        } else if (typeof window !== 'undefined') {
+          setServerIp(window.location.hostname || 'localhost');
+        }
+      })
+      .catch(() => {
+        if (active && typeof window !== 'undefined') {
+          setServerIp(window.location.hostname || 'localhost');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleCopyServerIp = () => {
+    if (!serverIp || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    navigator.clipboard.writeText(serverIp).then(() => {
+      setCopiedIp(true);
+      setTimeout(() => setCopiedIp(false), 2000);
+    }).catch(() => {});
+  };
 
   // Usuário efetivamente logado no sistema (prioriza o usuário autenticado da sessão)
   const usuarioLogado = authenticatedUser || currentUser;
 
   // Vincula o registro oficial do professor do banco de dados para exibir o Nome Completo
-  const professorVinculado = (role === 'professor' || usuarioLogado?.role === 'professor')
-    ? professores.find((p) => {
-        const cpfLimpoUser = usuarioLogado?.cpf?.replace(/\D/g, '');
-        const cpfLimpoProf = p.cpf?.replace(/\D/g, '');
-        if (cpfLimpoUser && cpfLimpoProf && cpfLimpoUser === cpfLimpoProf) return true;
-        if (usuarioLogado?.id && (p.id === usuarioLogado.id || (p as any).user_id === usuarioLogado.id)) return true;
-        if (usuarioLogado?.email && p.email && usuarioLogado.email.toLowerCase() === p.email.toLowerCase()) return true;
-        if (usuarioLogado?.name && p.nome_completo && usuarioLogado.name.toLowerCase() === p.nome_completo.toLowerCase()) return true;
-        return false;
-      })
-    : null;
+  const professorVinculado = useMemo(() => {
+    if (role !== 'professor' && usuarioLogado?.role !== 'professor') return null;
+    return professores.find((p) => {
+      const cpfLimpoUser = usuarioLogado?.cpf?.replace(/\D/g, '');
+      const cpfLimpoProf = p.cpf?.replace(/\D/g, '');
+      if (cpfLimpoUser && cpfLimpoProf && cpfLimpoUser === cpfLimpoProf) return true;
+      if (usuarioLogado?.id && (p.id === usuarioLogado.id || (p as any).user_id === usuarioLogado.id)) return true;
+      if (usuarioLogado?.email && p.email && usuarioLogado.email.toLowerCase() === p.email.toLowerCase()) return true;
+      if (usuarioLogado?.name && p.nome_completo && usuarioLogado.name.toLowerCase() === p.nome_completo.toLowerCase()) return true;
+      return false;
+    });
+  }, [role, usuarioLogado, professores]);
 
   const nomeExibicaoUsuario = 
     professorVinculado?.nome_completo || 
@@ -284,6 +327,36 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
                 )}
               </div>
             </div>
+
+            {/* Bloco Informativo do IP do Servidor Local */}
+            <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-1 min-w-0">
+                <Server className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                  IP Servidor:
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyServerIp}
+                disabled={!serverIp}
+                title={
+                  serverIp
+                    ? `IP do servidor local: ${serverIp}${serverPort ? ` (porta ${serverPort})` : ''} — Clique para copiar`
+                    : 'Obtendo IP do servidor...'
+                }
+                className="inline-flex items-center gap-1 rounded-md bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition-colors truncate max-w-[130px] disabled:opacity-60"
+              >
+                <span className="truncate">{serverIp || '...'}</span>
+                {serverIp && (
+                  copiedIp ? (
+                    <Check className="h-2.5 w-2.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <Copy className="h-2.5 w-2.5 shrink-0 text-slate-400 dark:text-slate-500" />
+                  )
+                )}
+              </button>
+            </div>
           </div>
         ) : (
           <div className="mx-auto mt-3 group relative flex items-center justify-center">
@@ -319,25 +392,30 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         <nav className="flex-1 space-y-1.5 overflow-y-auto px-2.5 py-4 scrollbar-thin">
           {visibleNavItems.map((item) => {
             const isActive = pathname === item.href || (item.href === '/dashboard' && pathname === '/') || (item.href !== '/' && item.href !== '/dashboard' && pathname.startsWith(item.href));
+            const isPending = pendingHref === item.href && !isActive;
             const Icon = item.icon;
 
             return (
               <div key={item.href} className="group relative">
                 <Link
                   href={item.href}
-                  onClick={onCloseMobile}
-                  className={`flex w-full min-h-[48px] items-center rounded-xl px-3 py-2.5 text-xs font-semibold transition-all duration-180 ${
+                  prefetch={true}
+                  onClick={() => {
+                    if (!isActive) setPendingHref(item.href);
+                    onCloseMobile();
+                  }}
+                  className={`flex w-full min-h-[48px] items-center rounded-xl px-3 py-2.5 text-xs font-semibold transition-all duration-150 ${
                     sidebarCollapsed ? 'justify-center' : 'justify-between'
                   } ${
-                    isActive
+                    isActive || isPending
                       ? 'bg-school-blue-50 text-school-blue-900 font-bold border-l-4 border-school-blue-800 shadow-xs dark:bg-school-dark-surfaceSecondary dark:text-school-gold-400 dark:border-school-gold-400'
                       : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-school-dark-hover dark:hover:text-white'
                   }`}
                 >
                   <div className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3 min-w-0'}`}>
                     <Icon
-                      className={`h-5 w-5 flex-shrink-0 transition-colors duration-180 ${
-                        isActive
+                      className={`h-5 w-5 flex-shrink-0 transition-colors duration-150 ${
+                        isActive || isPending
                           ? 'text-school-blue-700 dark:text-school-gold-400'
                           : 'text-slate-400 group-hover:text-school-blue-600 dark:text-slate-400 dark:group-hover:text-school-gold-400'
                       }`}
@@ -346,6 +424,10 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
                       <span className="truncate">{item.title}</span>
                     )}
                   </div>
+
+                  {!sidebarCollapsed && isPending && (
+                    <span className="ml-2 h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-school-blue-600 border-t-transparent dark:border-school-gold-400 dark:border-t-transparent" />
+                  )}
 
                   {!sidebarCollapsed && item.badge && (
                     <span

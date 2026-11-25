@@ -92,7 +92,7 @@ export default function EstudantesPage() {
   const handleRecarregarBanco = async () => {
     try {
       setAtualizandoBanco(true);
-      await refreshEstudantes();
+      await refreshEstudantes(true);
     } finally {
       setAtualizandoBanco(false);
     }

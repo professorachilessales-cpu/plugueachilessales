@@ -430,60 +430,60 @@ export function ProfessorDashboard() {
   return (
     <div className="space-y-8 animate-in fade-in-0 duration-300">
       
-      {/* BANNER DE BOAS-VINDAS DOCENTE */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-school-blue-900 via-school-blue-800 to-indigo-900 p-6 sm:p-8 text-white shadow-xl">
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* BANNER DOCENTE */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-school-gold-400/20 px-3 py-1 text-xs font-bold text-school-gold-300 border border-school-gold-400/30">
-                Portal do Professor
+              <span className="font-mono text-xs font-medium text-school-blue-700 dark:text-school-gold-400">
+                Portal do docente
               </span>
-              <span className="text-xs text-blue-200">
-                Matrícula: {professorAtual.matricula}
+              <span className="text-slate-300 dark:text-slate-600">•</span>
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                Matrícula {professorAtual.matricula}
               </span>
             </div>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white">
-              Olá, {professorAtual.nome_completo}!
+            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+              {professorAtual.nome_completo}
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-blue-100 max-w-xl">
-              Disciplinas: <strong className="text-school-gold-300">{professorAtual.disciplinas?.join(', ') || 'Docência Geral'}</strong> • {turmasAtribuidas.length} turma(s) sob sua regência pedagógica.
+            <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl">
+              {professorAtual.disciplinas?.join(', ') || 'Docência geral'} • {turmasAtribuidas.length} turma(s) atribuída(s)
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={() => setModalAtestadoAberto(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 backdrop-blur-md px-4 py-2.5 text-xs font-bold text-white border border-white/20 hover:bg-white/20 transition-all shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-school-blue-800 px-4 py-2.5 text-xs font-medium text-white hover:bg-school-blue-700 dark:bg-school-blue-600 dark:hover:bg-school-blue-500 transition-colors"
             >
-              <Plus className="h-4 w-4 text-school-gold-300" />
-              <span>Anexar Atestado</span>
+              <Plus className="h-4 w-4" strokeWidth={1.5} />
+              <span>Anexar atestado</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* ========================================================================= */}
-      {/* 2. BLOCO DE ALERTAS CRÍTICOS (BANNER CHAMATIVO EM TONS DE VERMELHO/ALERTA) */}
-      {/* Exibido estritamente para professores docentes (usuários administrativos não recebem relatórios) */}
+      {/* 2. SOLICITAÇÕES DE RELATÓRIO ATIVAS                                       */}
       {/* ========================================================================= */}
       {!ehAdministrativo && (
-        <section className="rounded-3xl border-2 border-rose-300 bg-gradient-to-br from-rose-50 via-rose-100/60 to-amber-50/50 p-6 dark:border-rose-900/80 dark:bg-gradient-to-br dark:from-rose-950/60 dark:via-rose-950/40 dark:to-slate-900 shadow-xl shadow-rose-900/10">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-rose-200/80 pb-4 dark:border-rose-900/60">
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs dark:border-school-dark-border dark:bg-school-dark-surface">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-600 text-white shadow-lg shadow-rose-600/30 animate-pulse">
-                <ShieldAlert className="h-6 w-6" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                <ShieldAlert className="h-[18px] w-[18px]" strokeWidth={1.5} />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-black tracking-tight text-rose-950 dark:text-rose-100 uppercase">
-                    Alertas Críticos: Solicitações de Relatório Ativas
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Solicitações de relatório ativas
                   </h2>
-                  <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-black text-white">
-                    {relatoriosPendentesDoProfessor.length} Pendente(s)
+                  <span className="font-mono text-xs font-medium text-rose-600 dark:text-rose-400 tabular-nums">
+                    {relatoriosPendentesDoProfessor.length} pendente(s)
                   </span>
                 </div>
-                <p className="text-xs text-rose-800 dark:text-rose-300 mt-0.5">
-                  A coordenação aguarda seus pareceres pedagógicos para consolidação dos relatórios dos alunos.
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Pareceres pedagógicos aguardando envio para consolidação
                 </p>
               </div>
             </div>

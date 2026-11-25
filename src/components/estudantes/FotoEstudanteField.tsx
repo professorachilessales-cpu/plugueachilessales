@@ -521,6 +521,7 @@ export function FotoEstudanteField({
               <img
                 src={previewUrl}
                 alt="Foto do Estudante"
+                referrerPolicy="no-referrer"
                 className="h-full w-full object-cover"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = '';

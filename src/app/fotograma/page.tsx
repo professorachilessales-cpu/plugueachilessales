@@ -1,5 +1,6 @@
 'use client';
 
+import { turmaAtiva } from '@/lib/status-turma';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
@@ -95,7 +96,7 @@ export default function FotogramaPage() {
   const router = useRouter();
   const {
     estudantes,
-    turmas,
+    turmas: todasTurmas,
     role,
     currentUser,
     authenticatedUser,
@@ -116,13 +117,13 @@ export default function FotogramaPage() {
   useEffect(() => {
     if (inicializadoRef.current || carregandoDadosBanco) return;
     inicializadoRef.current = true;
-    if (turmas.length === 0 || estudantes.length === 0) {
+    if (todasTurmas.length === 0 || estudantes.length === 0) {
       setRecarregandoFotograma(true);
       Promise.all([refreshTurmas(false), refreshEstudantes(false)])
         .catch(() => {})
         .finally(() => setRecarregandoFotograma(false));
     }
-  }, [carregandoDadosBanco, turmas.length, estudantes.length, refreshTurmas, refreshEstudantes]);
+  }, [carregandoDadosBanco, todasTurmas.length, estudantes.length, refreshTurmas, refreshEstudantes]);
 
   const handleAtualizarFotograma = async () => {
     if (recarregandoFotograma) return;
@@ -163,6 +164,8 @@ export default function FotogramaPage() {
 
     return null;
   }, [isPerfilProfessor, usuarioLogado, role, professores]);
+
+  const turmas = useMemo(() => todasTurmas.filter(turmaAtiva), [todasTurmas]);
 
   // Turmas acessíveis (No perfil de professor: estritamente turmas onde ele é docente)
   const turmasDisponiveis = useMemo(() => {
@@ -332,6 +335,7 @@ export default function FotogramaPage() {
 
   // Abrir Modal de WhatsApp
   const handleAbrirWhatsApp = (aluno: Estudante) => {
+    if (!turmaAtual) return;
     setAlunoSelecionado(aluno);
     setModeloAtivo('falta');
     const modelo = modelosWhatsApp.find(m => m.key === 'falta');
@@ -467,9 +471,6 @@ export default function FotogramaPage() {
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
               Fotograma da turma
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Anuário fotográfico, indicadores de atenção e comunicação direta
-            </p>
           </div>
         </div>
 
@@ -575,10 +576,10 @@ export default function FotogramaPage() {
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-800 dark:bg-school-dark-surface print:hidden">
           <ImageIcon className="h-12 w-12 text-slate-300 dark:text-slate-600 mb-3" />
           <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
-            Nenhuma turma associada encontrada
+            Nenhuma turma ativa disponível
           </h3>
           <p className="text-xs text-slate-500 max-w-sm mt-1">
-            Seu perfil docente não possui turmas atribuídas no momento. Solicite à coordenação pedagógica ou direção a atribuição de suas turmas.
+            Não há turmas ativas disponíveis para seu perfil.
           </p>
         </div>
       ) : alunosDaTurma.length === 0 ? (

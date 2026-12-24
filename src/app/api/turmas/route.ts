@@ -1,20 +1,10 @@
+import { turmaAtiva } from '@/lib/status-turma';
 import { NextRequest, NextResponse } from 'next/server';
 import { executeTursoQueries, checkIsTursoConfigured } from '@/lib/turso';
 import { isProfessorAdministrativo, isDocenteAptoRegencia } from '@/lib/pareceres-ia';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
-
-function toBoolean(val: any, defaultIfNull: boolean = true): boolean {
-  if (val === null || val === undefined) return defaultIfNull;
-  if (val === true || val === 1 || val === '1') return true;
-  if (val === false || val === 0 || val === '0') return false;
-  if (typeof val === 'string') {
-    const s = val.trim().toLowerCase();
-    return s === 'true' || s === 'sim' || s === '1';
-  }
-  return Boolean(val);
-}
 
 const ANTI_CACHE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
@@ -152,7 +142,7 @@ export async function GET(req: NextRequest) {
       return {
         ...row,
         turno: turnoNormalizado,
-        ativa: toBoolean(row.ativa, true) ? 1 : 0,
+        ativa: turmaAtiva(row),
         professores_ids: validProfs,
         equipe_apoio_ids: validApoio,
         grade_horaria: Array.isArray(parsedGrade) ? parsedGrade : [],

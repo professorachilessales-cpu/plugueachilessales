@@ -1,5 +1,6 @@
 'use client';
 
+import { turmaAtiva } from '@/lib/status-turma';
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { 
   UserRole, 
@@ -493,7 +494,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           const parsedTurmas = JSON.parse(savedTurmas);
           if (Array.isArray(parsedTurmas) && parsedTurmas.length > 0) {
-            setTurmas(parsedTurmas);
+            setTurmas(parsedTurmas.map((t: Turma) => ({ ...t, ativa: turmaAtiva(t) })));
           }
         } catch {}
       }
@@ -1509,7 +1510,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       professores_ids: profsLimpos,
       equipe_apoio_ids: cleanApoio,
       grade_horaria: [],
-      ativa: novaTurma.ativa !== false,
+      ativa: turmaAtiva(novaTurma),
       created_at: new Date().toISOString(),
     };
     setTurmas((prev) => {
@@ -2720,7 +2721,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const turma = turmas.find((t) => t.id === turmaId);
     if (!turma) return;
 
-    const statusAnterior = turma.ativa !== false;
+    const statusAnterior = turmaAtiva(turma);
     if (statusAnterior === novaAtiva) return;
 
     // Estudantes vinculados
@@ -2734,6 +2735,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       status_anterior: est.status_matricula,
       status_novo: novoStatusMatricula,
     }));
+
+    const resposta = await fetch('/api/turso/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'alterar_status_turma', payload: { id: turmaId, ativa: novaAtiva } }),
+    });
+    if (!resposta.ok || !(await resposta.json()).success) {
+      throw new Error('O banco não confirmou a mudança de status da turma.');
+    }
 
     // Atualiza status da turma
     setTurmas((prev) =>
@@ -2759,11 +2769,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const resumo = novaAtiva
       ? `Status alterado para Ativo (${estudantesAfetados.length} alunos reativados)`
       : `Status alterado para Inativo (${estudantesAfetados.length} alunos trancados)`;
-
-    syncWithTurso('save_turma', { ...turma, ativa: novaAtiva });
-    estudantesTurma.forEach((est) => {
-      syncWithTurso('save_estudante', { ...est, status_matricula: novoStatusMatricula });
-    });
 
     await addActivityLog({
       action_type: 'CLASS_STATUS_CHANGE',

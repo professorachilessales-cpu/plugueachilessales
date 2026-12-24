@@ -1,7 +1,9 @@
 export const dynamic = 'force-dynamic';
 
+import { alterarStatusTurma, turmaAtiva } from '@/lib/status-turma';
 import { NextRequest, NextResponse } from 'next/server';
-import { executeTursoQuery, checkIsTursoConfigured } from '@/lib/turso';
+import { verifyJwt } from '@/lib/security';
+import { executarLoteAtomico, executeTursoQuery, checkIsTursoConfigured } from '@/lib/turso';
 import { removerObservacaoComAuditoria } from '@/lib/observacoes-service';
 import { garantirSchemaRecorrenciaEventos, toBooleanStrict, validarParametrosRecorrencia } from '@/lib/calendario-service';
 
@@ -103,6 +105,18 @@ export async function POST(req: NextRequest) {
       // ----------------------------------------------------
       // TURMAS (Preserva turma_id dos estudantes sem disparar ON DELETE CASCADE/SET NULL)
       // ----------------------------------------------------
+      case 'alterar_status_turma': {
+        const usuario = verifyJwt(req.cookies.get('plugue_access_token')?.value || '');
+        if (usuario?.type !== 'access' || !['admin', 'direcao'].includes(usuario.role)) {
+          return NextResponse.json({ error: 'Acesso restrito à gestão.' }, { status: 403 });
+        }
+        if (typeof payload?.id !== 'string' || !payload.id || typeof payload.ativa !== 'boolean') {
+          return NextResponse.json({ error: 'Turma ou status inválido.' }, { status: 400 });
+        }
+        await executarLoteAtomico(alterarStatusTurma(payload.id, payload.ativa));
+        return NextResponse.json({ success: true });
+      }
+      // Edições de grade, professores e cadastro preservam o status já gravado.
       case 'save_turma': {
         const t = payload;
         let sanitizedProfsIds: string[] = Array.isArray(t.professores_ids) ? [...t.professores_ids] : [];
@@ -157,7 +171,6 @@ export async function POST(req: NextRequest) {
             professores_ids = excluded.professores_ids,
             equipe_apoio_ids = excluded.equipe_apoio_ids,
             sala = excluded.sala,
-            ativa = excluded.ativa,
             grade_horaria = excluded.grade_horaria`,
           [
             t.id,
@@ -171,7 +184,7 @@ export async function POST(req: NextRequest) {
             JSON.stringify(sanitizedProfsIds),
             JSON.stringify(t.equipe_apoio_ids || []),
             t.sala || '',
-            t.ativa !== false ? 1 : 0,
+            turmaAtiva(t) ? 1 : 0,
             JSON.stringify(t.grade_horaria || []),
             t.created_at || new Date().toISOString()
           ]

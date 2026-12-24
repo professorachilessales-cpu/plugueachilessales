@@ -1,5 +1,6 @@
 'use client';
 
+import { turmaAtiva } from '@/lib/status-turma';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { PrintHeader } from '@/components/layout/PrintHeader';
@@ -111,6 +112,7 @@ export default function EstudantesPage() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('status') === 'CONCLUINTE') setSituacao('CONCLUINTE');
   },[]);
+  const turmasAtivas = useMemo(() => turmas.filter(turmaAtiva), [turmas]);
   const [filtroTurma, setFiltroTurma] = useState('');
   const [filtroAee, setFiltroAee] = useState<'todos' | 'com_aee' | 'sem_aee'>('todos');
 
@@ -171,7 +173,7 @@ export default function EstudantesPage() {
   // Formulário Inicial (Obrigatoriamente em Caixa Alta)
   const formInicial = {
     nome_completo: '',
-    turma_id: turmas[0]?.id || '',
+    turma_id: turmasAtivas[0]?.id || '',
     data_nascimento: '',
     cpf: '',
     rg_numero: '',
@@ -240,7 +242,7 @@ export default function EstudantesPage() {
     setEditandoEstudanteId(null);
     setForm({
       ...formInicial,
-      turma_id: turmas[0]?.id || '',
+      turma_id: turmasAtivas[0]?.id || '',
     });
     setModalNovoAberto(true);
   };
@@ -256,7 +258,7 @@ export default function EstudantesPage() {
     setEditandoEstudanteId(est.id);
     setForm({
       nome_completo: (est.nome_completo || '').toUpperCase(),
-      turma_id: est.turma_id || turmas[0]?.id || '',
+      turma_id: est.turma_id || '',
       data_nascimento: est.data_nascimento ? est.data_nascimento.split('T')[0] : '',
       cpf: (est.cpf || '').toUpperCase(),
       rg_numero: (est.rg_numero || '').toUpperCase(),
@@ -306,7 +308,7 @@ export default function EstudantesPage() {
     if (aeeParam === 'com_aee' || aeeParam === 'sem_aee' || aeeParam === 'todos') {
       setFiltroAee(aeeParam);
     }
-    if (turmaParam) {
+    if (turmaParam && turmasAtivas.some(t => t.id === turmaParam)) {
       setFiltroTurma(turmaParam);
     }
     if (editarId && estudantes.length > 0) {
@@ -323,7 +325,7 @@ export default function EstudantesPage() {
         }
       }
     }
-  }, [estudantes]);
+  }, [estudantes, turmasAtivas]);
 
   // Exportar estudantes para CSV no padrão oficial do Google Contacts
   const exportarParaGoogleContacts = () => {
@@ -496,6 +498,10 @@ export default function EstudantesPage() {
   };
 
   // Filtragem dos estudantes com pesquisa de CPF sem máscara
+  useEffect(() => {
+    if (filtroTurma && !turmasAtivas.some(t => t.id === filtroTurma)) setFiltroTurma('');
+  }, [turmasAtivas, filtroTurma]);
+
   const estudantesFiltrados = useMemo(() => {
     const buscaClean = busca.toLowerCase().trim();
     const buscaDigitos = busca.replace(/\D/g, '');
@@ -591,6 +597,11 @@ export default function EstudantesPage() {
 
   const handleSubmitForm = (e: React.FormEvent) => {
     e.preventDefault();
+    const vinculoAtual = estudantes.find(e => e.id === editandoEstudanteId)?.turma_id;
+    if (!form.turma_id || (form.turma_id !== vinculoAtual && !turmasAtivas.some(t => t.id === form.turma_id))) {
+      alert('Selecione uma turma ativa.');
+      return;
+    }
     if (!form.nome_completo.trim() || !form.data_nascimento) {
       alert('Por favor preencha ao menos o Nome Completo e a Data de Nascimento.');
       return;
@@ -809,7 +820,7 @@ export default function EstudantesPage() {
             className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-school-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300"
           >
             <option value="">Todas as Turmas</option>
-            {turmas.map((t) => (
+            {turmasAtivas.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.nome} ({t.turno})
               </option>
@@ -1320,7 +1331,12 @@ export default function EstudantesPage() {
                       onChange={(e) => setForm({ ...form, turma_id: e.target.value })}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs uppercase font-semibold text-slate-900 focus:border-school-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                     >
-                      {turmas.map((t) => (
+                      {!turmasAtivas.some(t => t.id === form.turma_id) && (
+                        <option value={form.turma_id} disabled>
+                          {form.turma_id ? 'Manter vínculo atual (turma inativa)' : 'Selecione uma turma ativa'}
+                        </option>
+                      )}
+                      {turmasAtivas.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.nome.toUpperCase()} ({t.turno.toUpperCase()})
                         </option>

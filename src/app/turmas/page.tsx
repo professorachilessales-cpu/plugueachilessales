@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { turmaAtiva } from '@/lib/status-turma';
 import { ConclusaoTurma } from '@/components/Conclusao';
 import { useApp } from '@/context/AppContext';
 import { 
@@ -598,8 +599,8 @@ export default function TurmasPage() {
       const turmasFinais = turmasRef.current;
       setResumoProgressoBanco({
         totalTurmas: totalTurmasRetornadas,
-        turmasAtivas: turmasFinais.filter((t) => t.ativa !== false).length,
-        turmasInativas: turmasFinais.filter((t) => t.ativa === false).length,
+        turmasAtivas: turmasFinais.filter((t) => turmaAtiva(t)).length,
+        turmasInativas: turmasFinais.filter((t) => !turmaAtiva(t)).length,
         totalAulasGrade: turmasFinais.reduce((acc, t) => acc + (t.grade_horaria?.length || 0), 0),
         totalProfessoresVinculados: new Set(
           turmasFinais.flatMap((t) => [...(t.professores_ids || []), ...(t.equipe_apoio_ids || [])])
@@ -751,7 +752,7 @@ export default function TurmasPage() {
 
   const handleAbrirEditarTurma = (t: Turma) => {
     setTurmaEditando(t);
-    setStatusTurmaEditando(t.ativa !== false);
+    setStatusTurmaEditando(turmaAtiva(t));
     const rawProfs = t.professores_ids && t.professores_ids.length > 0
       ? t.professores_ids
       : (t.professor_regente_id ? [t.professor_regente_id] : []);
@@ -815,8 +816,8 @@ export default function TurmasPage() {
       setFeedbackMsg({
         tipo: 'sucesso',
         texto: novoStatus
-          ? `Turma "${turmaEditando.nome}" reativada com sucesso! Estudantes vinculados retornaram para o status Ativo.`
-          : `Turma "${turmaEditando.nome}" desativada! Todos os estudantes vinculados foram trancados automaticamente. Registro imutável gravado na auditoria.`,
+          ? `Turma "${turmaEditando.nome}" reativada com sucesso! Matrículas trancadas foram reativadas.`
+          : `Turma "${turmaEditando.nome}" desativada! As matrículas ativas foram trancadas.`,
       });
       setTimeout(() => setFeedbackMsg(null), 6000);
     } catch (err) {
@@ -832,7 +833,7 @@ export default function TurmasPage() {
 
   const handleAbrirMigracao = (t: Turma) => {
     setTurmaOrigemMigracao(t);
-    const possiveisDestinos = turmas.filter((item) => item.id !== t.id && item.ativa !== false);
+    const possiveisDestinos = turmas.filter((item) => item.id !== t.id && turmaAtiva(item));
     setTurmaDestinoId(possiveisDestinos[0]?.id || '');
     setEstudantesSelecionadosMigracao([]);
     setBuscaEstudanteMigracao('');
@@ -1258,7 +1259,7 @@ export default function TurmasPage() {
           const alunosMatriculados = estudantesTurma.length;
           const pctOcupacao = Math.min(100, Math.round((alunosMatriculados / turma.capacidade) * 100));
           const isSelected = turmaSelecionada?.id === turma.id;
-          const isAtiva = turma.ativa !== false;
+          const isAtiva = turmaAtiva(turma);
 
           return (
             <div
@@ -2117,7 +2118,7 @@ export default function TurmasPage() {
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                           {statusTurmaEditando
                             ? `Turma ativa: ${alunosVinculados.length} estudante(s) contados normalmente nas métricas.`
-                            : `Turma desativada: todos os ${alunosVinculados.length} estudante(s) vinculados foram alterados para "Trancado".`}
+                            : `Turma desativada: as matrículas ativas foram trancadas.`}
                         </p>
                       </div>
 
@@ -2126,7 +2127,7 @@ export default function TurmasPage() {
                         type="button"
                         role="switch"
                         aria-checked={statusTurmaEditando}
-                        disabled={statusAlterandoLoading}
+                        disabled={statusAlterandoLoading || carregandoTurmas}
                         onClick={handleToggleStatusTurma}
                         className={`relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-school-blue-500 focus:ring-offset-2 ${
                           statusAlterandoLoading ? 'opacity-50 cursor-not-allowed' : ''
@@ -2381,7 +2382,7 @@ export default function TurmasPage() {
                 >
                   <option value="">-- Escolha a turma de destino --</option>
                   {turmas
-                    .filter((t) => t.id !== turmaOrigemMigracao.id && t.ativa !== false)
+                    .filter((t) => t.id !== turmaOrigemMigracao.id && turmaAtiva(t))
                     .map((t) => {
                       const matriculadosDestino = estudantes.filter((e) => e.turma_id === t.id).length;
                       const vagasDisponiveis = Math.max(0, t.capacidade - matriculadosDestino);

@@ -1,3 +1,4 @@
+import { turmaAtiva } from '@/lib/status-turma';
 import { NextResponse } from 'next/server';
 import { executeTursoQuery, checkIsTursoConfigured, garantirSchemaAutenticacaoProfessores, garantirSchemaAtestadosProfessor } from '@/lib/turso';
 import { garantirTabelasObservacoes } from '@/lib/observacoes-service';
@@ -237,7 +238,7 @@ export async function GET() {
 
       return {
         ...row,
-        ativa: toBoolean(row.ativa, true),
+        ativa: turmaAtiva(row),
         professores_ids: validProfs,
         professor_regente_id: regenteValido,
         equipe_apoio_ids: Array.isArray(parsedApoio) ? parsedApoio : [],

@@ -124,7 +124,7 @@ export interface Turma {
   created_at?: string;
 }
 
-export type StatusMatricula = 'Ativo' | 'Transferido' | 'Trancado' | 'Evadido';
+export type StatusMatricula = 'Ativo' | 'Transferido' | 'Trancado' | 'Evadido' | 'Inativo' | 'CONCLUINTE';
 export type TipoMovimentacao = 'Entrada Interna' | 'Entrada Externa' | 'Saída Interna' | 'Saída Externa';
 export type TipoHistoricoEscolar = 'Definitivo' | 'Temporário' | 'Não entregue';
 
@@ -190,6 +190,7 @@ export interface Estudante {
   // Imagem e Matrícula
   foto_url?: string;
   status_matricula: StatusMatricula;
+  conclusao_id?: string;
   tipo_movimentacao?: TipoMovimentacao;
   tipo_historico_escolar?: TipoHistoricoEscolar; // Definitivo, Temporário ou Não entregue
   

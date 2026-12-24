@@ -1439,7 +1439,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let updatedEst: Estudante | undefined;
     setEstudantes((prev) =>
       prev.map((est) => {
-        if (est.id === id) {
+        if (est.id === id && est.status_matricula !== 'CONCLUINTE' && updates.status_matricula !== 'CONCLUINTE') {
           const updated = { ...est, ...updates };
           if (updates.turma_id) {
             const turma = turmas.find(t => t.id === updates.turma_id);
@@ -1458,6 +1458,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deleteEstudante = async (id: string) => {
+    if (estudantes.some(e => e.id === id && e.status_matricula === 'CONCLUINTE')) return;
     setEstudantes((prev) => prev.filter((est) => est.id !== id));
     await syncWithTurso('delete_estudante', { id });
     await refreshEstudantes();
@@ -2723,7 +2724,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (statusAnterior === novaAtiva) return;
 
     // Estudantes vinculados
-    const estudantesTurma = estudantes.filter((e) => e.turma_id === turmaId);
+    const estudantesTurma = estudantes.filter((e) => e.turma_id === turmaId &&
+      e.status_matricula === (novaAtiva ? 'Trancado' : 'Ativo'));
     const novoStatusMatricula = novaAtiva ? 'Ativo' : 'Trancado';
 
     const estudantesAfetados: EstudanteAfetadoLog[] = estudantesTurma.map((est) => ({
@@ -2741,7 +2743,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Atualiza status dos estudantes vinculados
     setEstudantes((prev) =>
       prev.map((est) => {
-        if (est.turma_id === turmaId) {
+        if (estudantesTurma.some(e => e.id === est.id)) {
           return {
             ...est,
             status_matricula: novoStatusMatricula as Estudante['status_matricula'],
@@ -2792,7 +2794,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!turmaDestino) return;
 
     const estudantesParaMigrar = estudantes.filter((e) =>
-      estudantesIds.includes(e.id)
+      estudantesIds.includes(e.id) && e.status_matricula !== 'CONCLUINTE'
     );
 
     const estudantesAfetados: EstudanteAfetadoLog[] = estudantesParaMigrar.map((est) => ({
@@ -2805,7 +2807,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Atualiza turma dos estudantes
     setEstudantes((prev) =>
       prev.map((est) => {
-        if (estudantesIds.includes(est.id)) {
+        if (estudantesIds.includes(est.id) && est.status_matricula !== 'CONCLUINTE') {
           return {
             ...est,
             turma_id: turmaDestinoId,
@@ -2817,7 +2819,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
 
     syncWithTurso('migrar_estudantes', {
-      estudantesIds,
+      estudantesIds: estudantesParaMigrar.map(e => e.id),
       turmaDestinoId,
       turmaDestinoNome: turmaDestino.nome,
     });

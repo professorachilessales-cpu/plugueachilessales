@@ -50,7 +50,7 @@ const MODELOS_WHATSAPP_INCLUSAO_PADRAO = {
 
 export default function DashboardPage() {
   const { 
-    estudantes, 
+    estudantes: cadastros,
     turmas, 
     faltasProfessores, 
     eventos, 
@@ -68,6 +68,10 @@ export default function DashboardPage() {
     refreshEventos,
     carregandoDadosBanco
   } = useApp();
+  const estudantes = useMemo(
+    () => cadastros.filter(e => e.status_matricula !== 'CONCLUINTE'),
+    [cadastros]
+  );
 
   // Estados de recarregamento manual e sincronização
   const [recarregandoTurmas, setRecarregandoTurmas] = useState(false);

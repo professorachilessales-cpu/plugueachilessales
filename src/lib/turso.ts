@@ -548,3 +548,21 @@ export async function garantirSchemaAtestadosProfessor(): Promise<void> {
     console.warn('Aviso ao garantir schema atestados_professor:', e);
   }
 }
+/** Each step depends on the previous one. Closing the stream rolls back an
+ * unfinished transaction, including when a statement fails before COMMIT. */
+export async function executarLoteAtomico(statements: TursoStatement[]) {
+  const steps = [{sql:'BEGIN IMMEDIATE'}, ...statements, {sql:'COMMIT'}].map((s, i) => ({
+    ...(i ? {condition:{type:'ok', step:i-1}} : {}),
+    stmt:{sql:s.sql, args:formatTursoArgs(s.args || [])}
+  }));
+  const response = await fetch(getTursoHttpUrl() + '/v2/pipeline', {
+    method:'POST', cache:'no-store', signal:AbortSignal.timeout(30000),
+    headers:{'Content-Type':'application/json', Authorization:'Bearer ' + getTursoAuthToken()},
+    body:JSON.stringify({requests:[{type:'batch',batch:{steps}}, {type:'close'}]})
+  });
+  if (!response.ok) throw new Error('Falha de conexão com o banco');
+  const result = (await response.json()).results?.[0]?.response?.result;
+  if (!result?.step_results?.[steps.length-1]) {
+    throw new Error(result?.step_errors?.find(Boolean)?.message || 'Transação não confirmada');
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ConclusaoTurma } from '@/components/Conclusao';
 import { useApp } from '@/context/AppContext';
 import { 
   BookOpen, 
@@ -1231,7 +1232,7 @@ export default function TurmasPage() {
           </p>
           <button
             type="button"
-            onClick={carregarGradeDiretoDoBanco}
+            onClick={() => carregarGradeDiretoDoBanco(true)}
             className="inline-flex items-center gap-2 rounded-xl bg-school-blue-800 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-school-blue-700 transition-all cursor-pointer dark:bg-school-blue-600"
           >
             <RefreshCw className="h-4 w-4" />
@@ -2166,6 +2167,8 @@ export default function TurmasPage() {
                   <span>Migrar Estudantes</span>
                 </button>
               </div>
+
+              {(role === 'admin' || role === 'direcao') && <ConclusaoTurma turma={turmaEditando} />}
 
               {/* 3. BOTÃO: GRADE HORÁRIA DA TURMA */}
               <div className="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 dark:border-amber-900/60 dark:bg-amber-950/30">

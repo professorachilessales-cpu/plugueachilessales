@@ -43,6 +43,7 @@ import {
   ChevronsRight
 } from 'lucide-react';
 import { PainelRelatoriosEstudante } from '@/components/relatorios/PainelRelatoriosEstudante';
+import { HistoricoConclusao, useHistoricoConclusoes } from '@/components/Conclusao';
 import { TimelineObservacoesAluno } from '@/components/estudantes/TimelineObservacoesAluno';
 import { RepositorioDriveAluno } from '@/components/estudantes/RepositorioDriveAluno';
 import { Estudante, TipoMovimentacao, StatusMatricula, PercentualCota, TipoHistoricoEscolar } from '@/lib/types';
@@ -105,6 +106,11 @@ export default function EstudantesPage() {
   
   // Filtros
   const [busca, setBusca] = useState('');
+  const {registros,erro:erroHistorico} = useHistoricoConclusoes();
+  const [situacao,setSituacao] = useState('correntes');
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('status') === 'CONCLUINTE') setSituacao('CONCLUINTE');
+  },[]);
   const [filtroTurma, setFiltroTurma] = useState('');
   const [filtroAee, setFiltroAee] = useState<'todos' | 'com_aee' | 'sem_aee'>('todos');
 
@@ -240,6 +246,12 @@ export default function EstudantesPage() {
   };
 
   const handleAbrirEditar = (est: Estudante) => {
+    if (est.status_matricula === 'CONCLUINTE') {
+      setEstudanteSelecionado(est);
+      setAbaFicha('cadastro');
+      setModalFichaAberto(true);
+      return;
+    }
     jaProcessouEdicaoUrlRef.current = est.id;
     setEditandoEstudanteId(est.id);
     setForm({
@@ -315,7 +327,7 @@ export default function EstudantesPage() {
 
   // Exportar estudantes para CSV no padrão oficial do Google Contacts
   const exportarParaGoogleContacts = () => {
-    const listaParaExportar = estudantesFiltrados.length > 0 ? estudantesFiltrados : estudantes;
+    const listaParaExportar = estudantesFiltrados;
     if (listaParaExportar.length === 0) {
       alert('Nenhum estudante encontrado para exportar.');
       return;
@@ -489,6 +501,7 @@ export default function EstudantesPage() {
     const buscaDigitos = busca.replace(/\D/g, '');
 
     return estudantes.filter((est) => {
+      if (situacao === 'correntes' ? est.status_matricula === 'CONCLUINTE' : situacao && situacao !== est.status_matricula) return false;
       const estCpfDigitos = (est.cpf || '').replace(/\D/g, '');
       const matchCpf = buscaDigitos.length > 0 && estCpfDigitos.includes(buscaDigitos);
 
@@ -510,7 +523,7 @@ export default function EstudantesPage() {
 
       return matchBusca && matchTurma && matchAee;
     });
-  }, [estudantes, busca, filtroTurma, filtroAee]);
+  }, [estudantes, busca, filtroTurma, filtroAee, situacao]);
 
   // Metadados e cálculos de paginação
   const totalRegistros = estudantesFiltrados.length;
@@ -525,7 +538,7 @@ export default function EstudantesPage() {
   // Resetar para a página 1 ao alterar filtros de busca
   useEffect(() => {
     setPaginaAtual(1);
-  }, [busca, filtroTurma, filtroAee]);
+  }, [busca, filtroTurma, filtroAee, situacao]);
 
   // Garantir que a página atual não ultrapasse o total de páginas (ex: após exclusão de estudante)
   useEffect(() => {
@@ -774,6 +787,20 @@ export default function EstudantesPage() {
           />
         </div>
 
+        <select aria-label="Situação da matrícula" value={situacao} onChange={e => {
+          setSituacao(e.target.value);
+          if (e.target.value === 'CONCLUINTE') setFiltroTurma('');
+        }} className="rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs dark:bg-slate-900">
+          <option value="correntes">Sem concluintes</option>
+          <option value="">Todos</option>
+          <option value="Ativo">Ativos</option>
+          <option value="Inativo">Inativos</option>
+          <option value="Trancado">Trancados</option>
+          <option value="Transferido">Transferidos</option>
+          <option value="Evadido">Evadidos</option>
+          <option value="CONCLUINTE">Concluintes</option>
+        </select>
+        {erroHistorico && <p role="alert" className="text-xs text-red-600">{erroHistorico}</p>}
         {/* Filtro por Turma */}
         <div className="w-full md:w-56">
           <select
@@ -987,13 +1014,14 @@ export default function EstudantesPage() {
                       <td className="px-4 py-3.5">
                         <span
                           className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                            est.status_matricula === 'Ativo'
+                            est.status_matricula === 'CONCLUINTE' ? 'bg-violet-100 text-violet-900' : est.status_matricula === 'Ativo'
                               ? 'bg-blue-100 text-school-blue-800 dark:bg-blue-950 dark:text-blue-300'
                               : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                           }`}
                         >
                           {est.status_matricula}
                         </span>
+                        <HistoricoConclusao est={est} registros={registros}/>
                       </td>
 
                       {/* Ações */}
@@ -1001,6 +1029,7 @@ export default function EstudantesPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleAbrirEditar(est)}
+                            hidden={est.status_matricula === 'CONCLUINTE'}
                             title="Editar Cadastro Completo do Estudante"
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-300 transition-colors"
                           >
@@ -1061,6 +1090,8 @@ export default function EstudantesPage() {
                                 deleteEstudante(est.id);
                               }
                             }}
+                            disabled={est.status_matricula === 'CONCLUINTE'}
+                            hidden={est.status_matricula === 'CONCLUINTE'}
                             title="Excluir Estudante"
                             className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50"
                           >
@@ -2087,6 +2118,7 @@ export default function EstudantesPage() {
                 {abaFicha === 'cadastro' && (
                   <>
                     <button
+                      style={estudanteSelecionado.status_matricula === 'CONCLUINTE' ? {display:'none'} : undefined}
                       onClick={() => {
                         handleAbrirEditar(estudanteSelecionado);
                         setModalFichaAberto(false);
@@ -2462,7 +2494,7 @@ export default function EstudantesPage() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-school-blue-600 text-white text-xs font-bold hover:bg-school-blue-700 shadow-sm transition-all"
               >
                 <Edit3 className="h-3.5 w-3.5" />
-                <span>Alterar / Recortar Foto</span>
+                <span>{fotoPreviewEstudante.status_matricula === 'CONCLUINTE' ? 'Consultar ficha' : 'Alterar / Recortar Foto'}</span>
               </button>
 
               <button

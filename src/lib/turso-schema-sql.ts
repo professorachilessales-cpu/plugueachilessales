@@ -124,6 +124,7 @@ CREATE TABLE IF NOT EXISTS estudantes (
     nome_completo TEXT NOT NULL,
     turma_id TEXT,
     turma_nome TEXT,
+    status_matricula TEXT DEFAULT 'Ativo',
     data_nascimento TEXT NOT NULL,
     genero TEXT NOT NULL,
     cor_raca TEXT,

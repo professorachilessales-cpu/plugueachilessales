@@ -217,6 +217,9 @@ export async function POST(req: NextRequest) {
       // ----------------------------------------------------
       case 'save_estudante': {
         const e = payload;
+        if (e.status_matricula === 'CONCLUINTE') {
+          return NextResponse.json({error:'Use a operação de conclusão.'}, {status:409});
+        }
         await executeTursoQuery(
           `INSERT INTO estudantes (
             id, turma_id, turma_nome, nome_completo, data_nascimento, cpf,
@@ -266,7 +269,8 @@ export async function POST(req: NextRequest) {
             status_matricula = excluded.status_matricula,
             tipo_movimentacao = excluded.tipo_movimentacao,
             tipo_historico_escolar = excluded.tipo_historico_escolar,
-            observacoes = excluded.observacoes`,
+            observacoes = excluded.observacoes
+          WHERE estudantes.status_matricula IS NOT 'CONCLUINTE'`,
           [
             e.id,
             e.turma_id || null,
@@ -313,7 +317,7 @@ export async function POST(req: NextRequest) {
       }
 
       case 'delete_estudante': {
-        await executeTursoQuery('DELETE FROM estudantes WHERE id = ?', [payload.id]);
+        await executeTursoQuery("DELETE FROM estudantes WHERE id = ? AND status_matricula IS NOT 'CONCLUINTE'", [payload.id]);
         return NextResponse.json({ success: true });
       }
 
@@ -321,7 +325,7 @@ export async function POST(req: NextRequest) {
         const { estudantesIds, turmaDestinoId, turmaDestinoNome } = payload;
         for (const estId of estudantesIds) {
           await executeTursoQuery(
-            'UPDATE estudantes SET turma_id = ?, turma_nome = ? WHERE id = ?',
+            "UPDATE estudantes SET turma_id = ?, turma_nome = ? WHERE id = ? AND status_matricula IS NOT 'CONCLUINTE'",
             [turmaDestinoId, turmaDestinoNome, estId]
           );
         }

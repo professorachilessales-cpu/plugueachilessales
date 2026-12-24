@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS estudantes (
     apoio_id TEXT,
     apoio_nome TEXT,
     foto_url TEXT,
-    status_matricula TEXT DEFAULT 'Ativo' CHECK (status_matricula IN ('Ativo', 'Transferido', 'Trancado', 'Evadido')),
+    status_matricula TEXT DEFAULT 'Ativo' CHECK (status_matricula IN ('Ativo', 'Transferido', 'Trancado', 'Evadido', 'Inativo', 'CONCLUINTE')),
     tipo_movimentacao TEXT DEFAULT 'Entrada Externa' CHECK (tipo_movimentacao IN ('Entrada Interna', 'Entrada Externa', 'Saída Interna', 'Saída Externa')),
     tipo_historico_escolar TEXT DEFAULT 'Definitivo',
     observacoes TEXT,

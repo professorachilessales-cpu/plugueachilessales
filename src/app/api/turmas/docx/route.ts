@@ -33,13 +33,13 @@ export async function POST(req: NextRequest) {
     const tipoDoc = tipo === 'cadastro' ? 'cadastro' : 'assinatura';
 
     // Se estudantes não foram fornecidos no corpo, tenta buscar
-    let listaEstudantes: Estudante[] = Array.isArray(estudantes) ? estudantes : [];
+    let listaEstudantes: Estudante[] = Array.isArray(estudantes) ? estudantes.filter(e => e.status_matricula !== 'CONCLUINTE') : [];
 
     if (listaEstudantes.length === 0 && turma.id) {
       if (checkIsTursoConfigured()) {
         try {
           const res = await executeTursoQuery(
-            'SELECT * FROM estudantes WHERE turma_id = ? AND (status_matricula != "Transferido" AND status_matricula != "Evadido")',
+            'SELECT * FROM estudantes WHERE turma_id = ? AND (status_matricula != "Transferido" AND status_matricula != "Evadido" AND status_matricula != "CONCLUINTE")',
             [turma.id]
           );
           if (res.rows && res.rows.length > 0) {
@@ -117,7 +117,7 @@ export async function GET(req: NextRequest) {
         }
 
         const resEst = await executeTursoQuery(
-          'SELECT * FROM estudantes WHERE turma_id = ? AND (status_matricula != "Transferido" AND status_matricula != "Evadido")',
+          'SELECT * FROM estudantes WHERE turma_id = ? AND (status_matricula != "Transferido" AND status_matricula != "Evadido" AND status_matricula != "CONCLUINTE")',
           [turmaId]
         );
         if (resEst.rows && resEst.rows.length > 0) {

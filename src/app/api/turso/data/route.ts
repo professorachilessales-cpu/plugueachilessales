@@ -237,7 +237,7 @@ export async function GET() {
 
       return {
         ...row,
-        ativa: toBoolean(row.ativa, true) ? 1 : 0,
+        ativa: toBoolean(row.ativa, true),
         professores_ids: validProfs,
         professor_regente_id: regenteValido,
         equipe_apoio_ids: Array.isArray(parsedApoio) ? parsedApoio : [],
@@ -263,7 +263,8 @@ export async function GET() {
 
       return {
         ...row,
-        turma_id: resolvedTurmaId,
+        status_matricula: row.status_matricula ?? 'Ativo',
+        turma_id: row.status_matricula === 'CONCLUINTE' ? null : resolvedTurmaId,
         possui_laudo: toBoolean(row.possui_laudo),
         aee: toBoolean(row.aee),
         documentos: documentosMap[row.id] || [],

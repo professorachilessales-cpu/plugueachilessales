@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
+import { contarTurmasAtivas } from '@/lib/status-turma';
 import { useApp } from '@/context/AppContext';
 import {
   Users,
@@ -272,7 +273,7 @@ export default function DashboardPage() {
   // 1. Cálculos de Topo
   const totalEstudantes = estudantes.length;
   const estudantesAtivos = estudantes.filter(e => e.status_matricula === 'Ativo').length;
-  const totalTurmas = turmas.length;
+  const turmasAtivas = contarTurmasAtivas(turmas);
 
   // Eventos nos próximos 30 dias (comparação segura de datas em formato YYYY-MM-DD)
   const eventosProximos = useMemo(() => {
@@ -917,16 +918,16 @@ export default function DashboardPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">
-              {totalTurmas}
+              {turmasAtivas.total}
             </span>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              nos 3 turnos
+              no total
             </span>
           </div>
           <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            <span>Manhã ({dadosPorTurno.contagem.manha})</span> •
-            <span>Tarde ({dadosPorTurno.contagem.tarde})</span> •
-            <span>Noite ({dadosPorTurno.contagem.noite})</span>
+            <span>Manhã ({turmasAtivas.manha})</span> •
+            <span>Tarde ({turmasAtivas.tarde})</span> •
+            <span>Noite ({turmasAtivas.noite})</span>
           </div>
         </div>
 

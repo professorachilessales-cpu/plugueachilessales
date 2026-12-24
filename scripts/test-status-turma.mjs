@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { turmaAtiva, alterarStatusTurma } from '../src/lib/status-turma.ts';
+import { contarTurmasAtivas, turmaAtiva, alterarStatusTurma } from '../src/lib/status-turma.ts';
 
 test('o filtro reconhece status booleanos, numéricos e serializados pelo Turso', () => {
   const turmas = [0, '0', false, 'false', 1, '1', true].map(ativa => ({ativa}));
@@ -29,4 +29,16 @@ test('desativação persiste na releitura e só reativa matrículas trancadas da
   assert.deepEqual(filtro(), ['A','B']);
   assert.deepEqual(status(), ['Ativo','Transferido','Evadido','CONCLUINTE','Ativo']);
   db.close();
+});
+
+test('dashboard conta cada turma ativa uma vez, mesmo sem estudantes', () => {
+  const turmas = [
+    { turno: 'manha', ativa: 1, alunos: 30 },
+    { turno: 'manhã', ativa: true, alunos: 0 },
+    { turno: 'tarde', ativa: false, alunos: 20 },
+    { turno: 'noite', ativa: '0', alunos: 12 },
+    { turno: 'noite', ativa: '1', alunos: 15 },
+  ];
+  assert.deepEqual(contarTurmasAtivas(turmas), { total: 3, manha: 2, tarde: 0, noite: 1 });
+  assert.deepEqual(contarTurmasAtivas([]), { total: 0, manha: 0, tarde: 0, noite: 0 });
 });

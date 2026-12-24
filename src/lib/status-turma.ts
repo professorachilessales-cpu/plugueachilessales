@@ -1,3 +1,5 @@
+import type { Turma } from './types';
+
 export function turmaAtiva(turma: { ativa?: boolean | number | string | null }) {
   const valor = turma.ativa;
   if (valor == null) return true;
@@ -14,4 +16,15 @@ export function alterarStatusTurma(id: string, ativa: boolean) {
       args: [ativa ? 'Ativo' : 'Trancado', id, ativa ? 'Trancado' : 'Ativo', id],
     },
   ];
+}
+
+export function contarTurmasAtivas(turmas: Pick<Turma, 'ativa' | 'turno'>[]) {
+  const resumo = { total: 0, manha: 0, tarde: 0, noite: 0 };
+  for (const turma of turmas) {
+    if (!turmaAtiva(turma)) continue;
+    resumo.total++;
+    const turno = turma.turno === 'manhã' ? 'manha' : turma.turno;
+    resumo[turno]++;
+  }
+  return resumo;
 }
